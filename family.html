@@ -52,7 +52,7 @@
     <section class="card"><h2>Reminders and tablets today</h2><div id="meds"></div></section>
     <section class="card"><h2>Done today (as told to Echo)</h2><div id="acts"></div></section>
     <section class="card"><h2>Routine</h2><div id="routines"></div></section>
-    <section class="card"><h2>Conversations today</h2><div id="notes"></div><p class="muted">Topics only. Transcripts and recordings never leave the phone.</p></section>
+    <section class="card"><h2>Conversations today</h2><div id="notes"></div><p class="muted">Topics only. Transcripts and recordings are stored only on the phone.</p></section>
     <section class="card"><h2>Asked several times</h2><div id="repeats"></div></section>
 
     <section class="card">
@@ -88,6 +88,9 @@
 <script type="module">
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // A link like family.html#code=123456 opens that home directly.
+  const fromLink = (location.hash.match(/code=(\d{6})/) || [])[1];
+  if (fromLink) localStorage.setItem('echo-family-code', fromLink);
   let code = localStorage.getItem('echo-family-code') || '';
   const label = { taken: ['Done', 'ok'], upcoming: ['Not due yet', 'wait'], missed: ['Missed — no answer', 'bad'], unanswered: ['Rang, no answer', 'bad'], unrecorded: ['No record', 'bad'] };
   const clock = (ts) => new Date(ts).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
@@ -153,7 +156,7 @@
     const d = data.digest;
     if (!d) { $('#head').innerHTML = '<b>Waiting for the phone…</b><p class="muted">Keep Echo Yaad open on the phone. This page fills in within 20 seconds.</p>'; return; }
     $('#head').innerHTML = `<h2>${esc(d.name || 'Today')}</h2>
-      <div class="stats"><span><b>${d.notes.count}</b> notes</span><span><b>${d.todos.open}</b> to-dos open</span><span><b>${d.todos.done}</b> done today</span></div>
+      <div class="stats"><span><b>${d.notes.count}</b> ${d.notes.count === 1 ? "note" : "notes"}</span><span><b>${d.todos.open}</b> ${d.todos.open === 1 ? "to-do" : "to-dos"} open</span><span><b>${d.todos.done}</b> done today</span></div>
       <p class="muted">Last update from the phone ${clock(d.syncedAt)}</p>`;
     $('#flags').innerHTML = (d.flags || []).map((f) => `<div class="flag">⚠ ${esc(f)}</div>`).join('') || '<div class="card"><b class="ok">Nothing unusual today.</b></div>';
     const alerts = data.alerts.filter((a) => a.t > Date.now() - 24 * 3600000);

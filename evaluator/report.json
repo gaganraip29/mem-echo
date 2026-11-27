@@ -34,7 +34,7 @@
       "name": "At least 300 lines of original code",
       "points": 5,
       "max": 5,
-      "detail": "4349 non-blank, non-comment lines across 17 files"
+      "detail": "4403 non-blank, non-comment lines across 17 files"
     },
     {
       "section": "Tests",
@@ -76,14 +76,14 @@
       "name": "Deck is readable text and has every required section",
       "points": 10,
       "max": 10,
-      "detail": "14 pages, 2750 words; missing: none"
+      "detail": "17 pages, 3193 words; missing: none"
     },
     {
       "section": "Deck vs code",
       "name": "Every claim in the deck is backed by the code, and nothing planned is shown as built",
       "points": 15,
       "max": 15,
-      "detail": "18/18 implemented claims have evidence; not in deck: none; planned shown as built: none; test count in deck 116 vs 116"
+      "detail": "19/19 implemented claims have evidence; not in deck: none; planned shown as built: none; test count in deck 116 vs 116"
     }
   ],
   "scenarios": [

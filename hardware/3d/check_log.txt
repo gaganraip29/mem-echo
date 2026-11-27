@@ -1,0 +1,74 @@
+
+== Mesh sanity ==
+  proto_body   watertight=True vol=  4685.9 mm3 ~ 5.95 g PETG  bbox=[46.2, 32.8, 11.0]
+  proto_lid    watertight=True vol=  3058.2 mm3 ~ 3.88 g PETG  bbox=[46.2, 32.8, 8.2]
+  proto_cap    watertight=True vol=    82.5 mm3 ~ 0.10 g PETG  bbox=[7.6, 3.46, 6.2]
+  slot_coupon  watertight=True vol=  1240.3 mm3 ~ 1.58 g PETG  bbox=[29.0, 18.0, 3.0]
+  prod_body    watertight=True vol=  1270.5 mm3 ~ 1.61 g PETG  bbox=[31.0, 18.0, 7.4]
+  prod_lid     watertight=True vol=   858.7 mm3 ~ 1.09 g PETG  bbox=[31.0, 18.0, 4.19]
+  clip         watertight=True vol=  3100.4 mm3 ~ 3.94 g PETG  bbox=[35.0, 20.0, 9.05]
+  magclip      watertight=True vol=  2252.7 mm3 ~ 2.86 g PETG  bbox=[33.8, 20.0, 5.85]
+  magbacker    watertight=True vol=  1099.1 mm3 ~ 1.40 g PETG  bbox=[31.0, 16.0, 3.0]
+  pendant      watertight=True vol=  2531.4 mm3 ~ 3.21 g PETG  bbox=[40.6, 20.0, 7.85]
+  watch18      watertight=True vol=  3879.1 mm3 ~ 4.93 g PETG  bbox=[33.8, 22.0, 10.65]
+  watch20      watertight=True vol=  4203.6 mm3 ~ 5.34 g PETG  bbox=[33.8, 24.0, 10.65]
+  watch22      watertight=True vol=  4528.1 mm3 ~ 5.75 g PETG  bbox=[33.8, 26.0, 10.65]
+  band_proto   watertight=True vol=  4485.0 mm3 ~ 5.70 g PETG  bbox=[52.5, 24.8, 8.65]
+  band_prod    watertight=True vol=  3203.3 mm3 ~ 4.07 g PETG  bbox=[37.3, 24.8, 8.65]
+
+== Wall thickness (inward rays, sharp edges excluded; 1st percentile / median) ==
+  proto_body   p1=0.80  median=1.60  (n=6924)
+      thinnest spots (x,y,z ~3mm grid: mm): (30.0, 6.0, 0.0):0.42, (33.0, -6.0, 0.0):0.44, (30.0, -6.0, 0.0):0.46, (42.0, -6.0, 0.0):0.47, (15.0, -15.0, 12.0):0.49, (21.0, -6.0, 0.0):0.51
+  proto_lid    p1=0.80  median=1.60  (n=6693)
+      thinnest spots (x,y,z ~3mm grid: mm): (0.0, 9.0, 12.0):0.63, (9.0, 15.0, 12.0):0.65, (18.0, 15.0, 12.0):0.67, (24.0, 15.0, 12.0):0.72
+  prod_body    p1=0.76  median=1.20  (n=6781)
+      thinnest spots (x,y,z ~3mm grid: mm): (27.0, 6.0, 0.0):0.40, (21.0, 6.0, 0.0):0.43, (9.0, 6.0, 0.0):0.43, (6.0, 6.0, 0.0):0.45, (6.0, -6.0, 0.0):0.46, (30.0, -6.0, 0.0):0.49
+  prod_lid     p1=0.61  median=1.00  (n=6135)
+      thinnest spots (x,y,z ~3mm grid: mm): (30.0, -6.0, 6.0):0.60, (27.0, 6.0, 6.0):0.60, (3.0, -6.0, 6.0):0.60, (3.0, 6.0, 6.0):0.60, (27.0, -6.0, 6.0):0.60, (6.0, -6.0, 6.0):0.60
+  clip         p1=0.72  median=3.40  (n=6556)
+      thinnest spots (x,y,z ~3mm grid: mm): (-27.0, 6.0, -6.0):0.13, (-27.0, 3.0, -6.0):0.23, (-15.0, -6.0, 0.0):0.27, (-12.0, -6.0, 0.0):0.30, (-24.0, -6.0, 0.0):0.32, (-27.0, -3.0, -6.0):0.32
+  pendant      p1=0.70  median=3.40  (n=6706)
+      thinnest spots (x,y,z ~3mm grid: mm): (-9.0, -6.0, 0.0):0.27, (-6.0, 6.0, 0.0):0.29, (-21.0, -6.0, 0.0):0.29, (-15.0, -6.0, 0.0):0.29, (-12.0, -6.0, 0.0):0.31, (-3.0, -6.0, 0.0):0.31
+  watch20      p1=0.81  median=1.60  (n=7300)
+      thinnest spots (x,y,z ~3mm grid: mm): (-24.0, 6.0, 0.0):0.26, (-18.0, 6.0, 0.0):0.27, (-9.0, 6.0, 0.0):0.28, (-0.0, 6.0, 0.0):0.28, (-9.0, -3.0, 0.0):0.36, (-6.0, -3.0, 0.0):0.40
+  band_proto   p1=0.75  median=3.40  (n=6928)
+      thinnest spots (x,y,z ~3mm grid: mm): (-9.0, -6.0, 0.0):0.25, (-3.0, 6.0, 0.0):0.26, (-6.0, 6.0, 0.0):0.28, (-18.0, 6.0, 0.0):0.30, (-0.0, 6.0, 0.0):0.30, (-6.0, -6.0, 0.0):0.30
+
+== Component fit (prototype) ==
+  xiao      interference=  0.000 mm3   min clearance to shell= 0.00 mm
+  usb       interference=  0.000 mm3   min clearance to shell= 0.10 mm
+  battery   interference=  0.000 mm3   min clearance to shell= 0.00 mm
+  micA      interference=  0.000 mm3   min clearance to shell= 0.20 mm
+  micB      interference=  0.000 mm3   min clearance to shell= 0.20 mm
+  gasketA   interference=  0.000 mm3   min clearance to shell= 0.00 mm
+  gasketB   interference=  0.000 mm3   min clearance to shell= 0.00 mm
+  button    interference=  0.000 mm3   min clearance to shell= 0.00 mm
+  switch    interference=  0.000 mm3   min clearance to shell= 0.00 mm
+  motor     interference=  0.000 mm3   min clearance to shell= 0.00 mm
+  -- component vs component --
+  component pairs with overlap: none
+  body x lid interference = 0.000 mm3 (0 = snap bumps sit fully inside their grooves when closed)
+
+== Component fit (production concept) ==
+  cell   interference=  0.000 mm3   min clearance= 0.07 mm
+  pcb    interference=  0.000 mm3   min clearance= 0.26 mm
+  parts  interference=  0.000 mm3   min clearance= 0.40 mm
+  usbc   interference=  0.000 mm3   min clearance= 0.07 mm
+  mics   interference=  0.000 mm3   min clearance= 0.42 mm
+  tact   interference=  0.000 mm3   min clearance= 0.15 mm
+
+== Pod <-> attachment ==
+  posed_proto_clip       interference=  0.000 mm3  tongue-in-slot gap=0.140  mic keep-out hit=0.000  USB keep-out hit=0.000
+  posed_proto_magclip    interference=  0.000 mm3  tongue-in-slot gap=0.140  mic keep-out hit=0.000  USB keep-out hit=0.000
+  posed_proto_pendant    interference=  0.000 mm3  tongue-in-slot gap=0.140  mic keep-out hit=0.000  USB keep-out hit=0.000
+  posed_proto_watch20    interference=  0.000 mm3  tongue-in-slot gap=0.140  mic keep-out hit=0.000  USB keep-out hit=0.000
+  posed_proto_watch22    interference=  0.000 mm3  tongue-in-slot gap=0.140  mic keep-out hit=0.000  USB keep-out hit=0.000
+  posed_proto_band       interference=  0.000 mm3  tongue-in-slot gap=0.140  mic keep-out hit=0.000  USB keep-out hit=0.000
+  posed_prod_clip        interference=  0.000 mm3  tongue-in-slot gap=0.150  mic keep-out hit=0.000  USB keep-out hit=0.000
+  posed_prod_pendant     interference=  0.000 mm3  tongue-in-slot gap=0.150  mic keep-out hit=0.000  USB keep-out hit=0.000
+  posed_prod_watch20     interference=  0.000 mm3  tongue-in-slot gap=0.150  mic keep-out hit=0.000  USB keep-out hit=0.000
+  posed_prod_band        interference=  0.000 mm3  tongue-in-slot gap=0.150  mic keep-out hit=0.000  USB keep-out hit=0.000
+
+== Latch == thumb-press to release ~2.1 N, tab travel ~2.32 mm, arm strain 1.15% (PETG yield ~2.5-4%), positive hold limited by bump shear ~282 N; slide-off if catch face prints with 10 deg draft ~20 N; dovetail pull-off ~936 N
+
+wrote fit_report.json

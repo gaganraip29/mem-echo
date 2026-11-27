@@ -265,6 +265,21 @@
    ]
   },
   {
+   "id": "pod_enclosure",
+   "status": "IMPLEMENTED",
+   "title": "Echo Pod enclosure designs: 20 × 15 × 9 mm diamond pod with pendant, strap and clip (printable files)",
+   "evidence": [
+    {
+     "file": "hardware/3d/echo_pod_mini.scad",
+     "regex": "module pendant"
+    },
+    {
+     "file": "hardware/3d/mini/stl/mini_clip.stl",
+     "regex": "solid"
+    }
+   ]
+  },
+  {
    "id": "docker_no_keys",
    "status": "IMPLEMENTED",
    "title": "docker compose up starts everything, no keys or accounts",
@@ -287,7 +302,7 @@
   {
    "id": "pod_firmware",
    "status": "PLANNED",
-   "title": "Echo Pod firmware and hardware (about 700 rupees of parts)"
+   "title": "Echo Pod firmware, first printed pods and battery tests"
   },
   {
    "id": "push_alerts",

@@ -26,7 +26,7 @@ slides.push(`<section class="slide title">
   <div class="logo">Echo <span>Yaad</span></div>
   <p class="tag">Your day, written down. Ask when you forget.</p>
   <p class="sub">A voice memory assistant for people with memory loss, Alzheimer's and dementia, and the families who care for them. Anyone who forgets things can use it too.</p>
-  <p class="meta">Theme: Healthcare access · Voice first · English, Hindi and Hinglish · Works on a phone alone, or with the optional Echo Pod clip-on microphone</p>
+  <p class="meta">Theme: Healthcare access · Voice first · English, Hindi and Hinglish · Best with the <b>Echo Pod</b>, a 20 mm wearable button and microphone, so the phone can stay in a pocket; works on a phone alone too</p>
   <p class="meta">Code: public GitHub repository, started with <b>docker compose up</b> (no keys, no accounts)</p>
 </section>`);
 
@@ -38,6 +38,7 @@ slide('The problem', `
     '<b>Family is the care system.</b> Informal care is the backbone of dementia support in India and formal long-term care is scarce. A national study of LASI-DAD caregivers reports significant emotional and psychological strain.',
     '<b>Daily slips matter.</b> What the doctor said. Whether the tablet was already taken. Whether lunch was eaten. Where the spectacles are. The same question asked ten times.',
     '<b>Medication is a heavy job.</b> A systematic review estimates caregivers do about 10 medication tasks a day. The Alzheimer\'s Society (UK) notes that reminders lose effect as dementia progresses, so the family loop matters.',
+    '<b>What we heard.</b> We spoke with two people living with memory loss about the problems they face every day, and built Echo Yaad around their feedback.',
   ])}`);
 
 // 3 Existing solutions
@@ -48,7 +49,6 @@ slide('Why today\'s tools fall short', table(
     ['GPS and SOS trackers (₹2,700 to ₹5,000)', 'Location and an alarm button', 'Nothing helps the person remember. No notes, no answers.'],
     ['Elder-care platforms (Emoha ₹107 to ₹9,999 a month, MemoTag about ₹15,000 a year)', 'Sensors, wearables, services', 'Built around movement and emergencies, not around conversations and daily recall.'],
     ['AI recorders (Plaud, Bee: $75 to $179 plus subscriptions)', 'Record and summarise meetings', 'Cloud, English, built for professionals. No dose log, no family loop, no safety rules.'],
-    ['Research prototypes (MIT MemPal, Memoro)', 'Wearable voice memory aids', 'Small studies (MemPal: 15 adults aged 65+ at home; Memoro: 10 adults aged 60 to 86). Not products, not in Indian languages.'],
   ]) + '<p class="note">Also on record: a large trial of full telecare packages (ATTILA, 495 people) found no benefit over a basic alarm. More gadgets are not better care, so Echo Yaad stays simple for the person and puts the intelligence on the family side.</p>');
 
 // 4 Solution
@@ -60,6 +60,46 @@ slide('Our solution', `
     <div class="box"><h3>3. Family stays in the loop</h3><p>A family page shows today's digest and flags anything unconfirmed. Family add reminders and voice messages in their own voice. An "I'm lost" button speaks the home address and alerts them.</p></div>
   </div>
   <p class="note">Positioning: a general memory assistant, not a medical device. No diagnosis, treatment or cure claims.</p>`);
+
+// 4b Architecture (text, so people and machines can read it)
+const layer = (name, items) => `<div class="layer"><div class="lname">${name}</div><div class="chips">${items.map((x) => `<span>${x}</span>`).join('')}</div></div>`;
+slide('Architecture', `<div class="arch">
+  ${layer('People', ['Person with memory loss', 'Family member, often in another city'])}
+  <div class="down">↓</div>
+  ${layer('1. Input', ['Voice: phone microphone', 'Echo Pod: button + microphone over Bluetooth LE', 'Typing'])}
+  <div class="down">↓</div>
+  ${layer('2. Speech recognition + intent processing', ['Silero VAD v6.2 → Parakeet-TDT (English, Echo server)', 'Browser speech service (Hindi)', 'Intent rules for English, Hindi, Hinglish; fuzzy names'])}
+  <div class="down">↓</div>
+  ${layer('3. Memory engine (on the phone)', ['Notes and summaries', 'Reminders', 'Medication log', 'Activity log', 'Where things are kept', 'Retrieval: one-sentence answers'])}
+  <div class="down">↓</div>
+  ${layer('4. Family dashboard (Echo server)', ['Daily digest', 'Unconfirmed activities', 'Alerts: “I\'m lost”', 'Reminders and voice messages from family'])}
+</div>
+<p class="note">Code map: input and speech in src/voice.js, src/pod.js, server/asr.mjs; understanding in src/understand.js; memory engine in src/notes.js, src/care.js, src/app.js; family dashboard in server/server.mjs and family.html.</p>`, 'dense');
+
+// 4c Screens
+const shotBox = (file, title, caption) => `<figure><img src="screens/${file}" alt="${title}"><figcaption><b>${title}</b><br>${caption}</figcaption></figure>`;
+slide('What it looks like', `<div class="shots">
+  ${shotBox('1-voice.png', '1. Listening and talking', 'Big day and time, live listening card, hold-to-talk button, “I\'m lost” button.')}
+  ${shotBox('2-notes.png', '2. A note with to-dos and a reminder', 'A doctor visit turned into a summary, three to-dos and a reminder for tomorrow 11 am.')}
+  ${shotBox('3-medication.png', '3. Medication confirmation', 'The reminder rings like a call; Done, “ho gaya” or the pod button confirms it.')}
+  ${shotBox('4-family.png', '4. Family dashboard', 'Repeated questions flagged, tablets with status, what was done today, topics only.')}
+</div>`, 'dense');
+
+// 4d Echo Pod
+slide('Echo Pod: the phone can stay in your pocket', `<div class="pod">
+  <div class="podimgs">
+    <figure><img src="../hardware/3d/mini/renders/pod.png" alt="Echo Pod"><figcaption>Echo Pod Mini, 20 × 15 × 9 mm</figcaption></figure>
+    <figure><img src="../hardware/3d/mini/renders/in_pendant.png" alt="Pendant"><figcaption>Pendant</figcaption></figure>
+    <figure><img src="../hardware/3d/mini/renders/in_strap.png" alt="Wrist strap"><figcaption>Wrist strap</figcaption></figure>
+    <figure><img src="../hardware/3d/mini/renders/in_clip.png" alt="Clip"><figcaption>Pocket or shirt clip</figcaption></figure>
+  </div>
+  <div class="podtext">${li([
+    '<b>Why:</b> people with memory loss forget to take out, unlock and hold a phone. The pod is worn all day; one press starts listening, a hold asks a question, a press confirms a reminder.',
+    '<b>Design:</b> curved diamond, 20 × 15 × 9 mm, one button and one LED; snaps into a pendant, a wrist-strap holder or a clip. Printable files in hardware/3d/mini.',
+    '<b>App side, done:</b> Bluetooth LE protocol, scan, auto-reconnect, audio decoding (tested), button and battery events, in src/pod.js.',
+    '<b>Honest status:</b> enclosure designs and a parts list (about ₹700 of parts) exist; nothing is printed yet and the firmware is not written yet. A larger prototype case fits the parts we have today.',
+  ])}</div>
+</div>`, 'dense');
 
 // 5 Voice flow
 slide('The voice flow, and what happens when it goes wrong', `
@@ -93,11 +133,6 @@ slide('Built today', `<p class="lead">Every line below is backed by code and tes
   <ul class="two">${built.map((c) => `<li>${esc(c.title)}</li>`).join('')}</ul>
   <p class="note">How we built it: requirements, prompts and much of the README were dictated with Wispr Flow and turned into code with an AI coding assistant (Claude Code). Every claim on this slide is checked against the code by <b>node evaluator/evaluate.mjs</b>.</p>`, 'dense');
 
-// 7 Planned
-slide('Planned next', `<p class="lead">These are not built yet. We list them so nobody mistakes them for finished work.</p>
-  ${li(planned.map((c) => esc(c.title)))}
-  <p class="note">The Android app Echo Notes and the Echo Pod hardware are separate work in progress. The web prototype follows the same Bluetooth protocol as the Android app, so the pod can be tested once firmware exists.</p>`);
-
 // 8 Safety
 slide('Safe and honest by design', `
   ${li([
@@ -105,9 +140,17 @@ slide('Safe and honest by design', `
     '<b>Overheard is not confirmed.</b> If "I took my tablet" is overheard during all-day listening, it may have been anyone in the room, so it is kept only as a hint and the reminder still rings. Only the person telling Echo, a Done tap, or the pod button confirm a dose.',
     '<b>Speech recognition is weaker for dementia speech</b> (a 2026 study of adults with cognitive impairment reports higher error rates). That is why every important action is read back, and why Echo plays the person\'s own recording.',
     '<b>False memories are a real risk in Alzheimer\'s.</b> Summaries are labelled "made automatically, please check", and the transcript and recording are one tap away.',
-    '<b>Privacy:</b> notes and recordings stay on the phone. English speech is turned into text by our own Parakeet model on the Echo server, not sent to Google; Hindi still uses the browser\'s speech service until we add a Hindi model. Family sees conversation topics and statuses only, never transcripts or audio. Sharing can be switched off.',
     '<b>Law:</b> India\'s DPDP Act 2023 applies; its Rules were notified in November 2025 and most duties apply from about May 2027. We design for consent of the person or a guardian now.',
   ])}`);
+
+// 8b Where data goes
+slide('Where your data goes', table(['Data', 'Stored', 'Processed', 'Who can see it'], [
+    ['Notes, transcripts, recordings, reminders, where things are', '<b>Only on the phone</b> (browser storage)', 'On the phone', 'The person; family through the PIN on that phone'],
+    ['English speech', '<b>Not stored</b>', 'Streamed to the Echo server you run, transcribed in memory, then discarded', 'Nobody'],
+    ['Hindi and Hinglish speech', 'Not stored by Echo', 'The browser\'s speech service (Google in Chrome)', 'Google, under the browser\'s terms. Family can switch this off; then Hindi users type'],
+    ['Family digest', 'Echo server', 'Topics, statuses and counts only', 'Family members with the code'],
+    ['Family voice messages and reminders', 'Echo server until the phone picks them up, then on the phone', '—', 'The person'],
+  ]) + '<p class="note">Stored and processed are different: nothing personal is stored anywhere except the phone, apart from the family digest and messages waiting for delivery. India\'s DPDP Act 2023 applies; its Rules were notified in November 2025 and most duties apply from about May 2027. We design for consent of the person or a guardian now.</p>', 'dense');
 
 // 9 Users
 slide('Who it is for, and how many', `
@@ -131,7 +174,7 @@ slide('Dependencies, and what happens if they get costly or stop', table(
     ['Web Bluetooth (Chrome)', 'Echo Pod microphone and button', 'The phone microphone works alone. The Android app uses native Bluetooth.'],
     ['Our small Node server (no database, no keys)', 'Family page, reminders and voice messages from family, lost alerts', 'The patient app keeps working offline. Only the family link pauses. Any small host can run it.'],
     ['Echo Pod hardware (about ₹700 of parts, nRF52, two MEMS microphones)', 'Hands-free listening', 'Optional. The app is the product; the pod is an upgrade.'],
-    ['Regulation (DPDP Act, medical-device rules)', 'Consent and claims', 'Claim-free positioning, consent screens, data stays on the phone.'],
+    ['Regulation (DPDP Act, medical-device rules)', 'Consent and claims', 'Claim-free positioning, consent screens, personal notes stored only on the phone.'],
   ]), 'dense');
 
 // 11 GTM
@@ -152,6 +195,7 @@ slide('Next 90 days and what we need', `
     '<b>Evidence plan:</b> we claim no clinical benefit. The pilot measures confirmation rates, flagged unconfirmed doses and caregiver time saved, then we publish what we learn, including failures.',
     '<b>What we need:</b> a clinician advisor, 20 pilot families, and Wispr Flow to speed up building by voice.',
   ])}
+  <h3 class="sub3">Planned, not built yet</h3>${li(planned.map((c) => esc(c.title)))}
   <p class="note">Try it: <b>docker compose up</b> (about 1 minute), open localhost:8080 in Chrome, tap "No mic? Simulate a day". Family page at /family.html. Automated check: <b>node evaluator/evaluate.mjs --docker</b>.</p>`);
 
 // 13 Sources
@@ -193,6 +237,22 @@ td { border-bottom: 2px solid #e5e7eb; padding: 7px 10px; vertical-align: top; }
 .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 12px; } .box { background: #fff7ed; border: 2px solid #ea580c; border-radius: 16px; padding: 14px 18px; }
 .box h3 { margin: 0 0 8px; font-size: 24px; color: #c2410c; } .box p { margin: 0; font-size: 19px; line-height: 1.35; }
 .flow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0 8px; } .flow span { background: #111827; color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 16px; } .flow b { color: #ea580c; font-size: 22px; }
+.arch { display: flex; flex-direction: column; gap: 4px; }
+.layer { display: flex; align-items: center; gap: 14px; border: 2px solid #ea580c; border-radius: 12px; padding: 8px 12px; background: #fff7ed; }
+.lname { width: 300px; flex: none; font-weight: 800; font-size: 18px; color: #c2410c; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { background: #111827; color: #fff; border-radius: 8px; padding: 4px 9px; font-size: 15px; }
+.down { text-align: center; color: #ea580c; font-size: 18px; line-height: 1; }
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.shots figure, .podimgs figure { margin: 0; }
+.shots img { width: 100%; height: 400px; object-fit: cover; object-position: top; border: 2px solid #e5e7eb; border-radius: 14px; }
+.shots figcaption { font-size: 14px; margin-top: 6px; line-height: 1.3; }
+.pod { display: grid; grid-template-columns: 520px 1fr; gap: 22px; }
+.podimgs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.podimgs img { width: 100%; height: 190px; object-fit: cover; border-radius: 12px; border: 2px solid #e5e7eb; background: #f8f8f8; }
+.podimgs figcaption { font-size: 13px; text-align: center; color: #4b5563; }
+.podtext ul { margin-top: 0; }
+.sub3 { font-size: 20px; margin: 10px 0 2px; }
 .foot { position: absolute; bottom: 16px; left: 64px; right: 64px; font-size: 13px; color: #9ca3af; }
 `;
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Echo Yaad pitch deck</title><style>${css}</style></head><body>${slides.join('\n')}</body></html>`;

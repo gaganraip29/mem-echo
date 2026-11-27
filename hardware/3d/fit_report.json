@@ -1,0 +1,351 @@
+{
+ "proto_body": {
+  "watertight": true,
+  "volume_mm3": 4685.9,
+  "mass_g_petg": 5.95,
+  "bbox": [
+   46.2,
+   32.8,
+   11.0
+  ],
+  "wall_p1_mm": 0.8,
+  "wall_median_mm": 1.6
+ },
+ "proto_lid": {
+  "watertight": true,
+  "volume_mm3": 3058.2,
+  "mass_g_petg": 3.88,
+  "bbox": [
+   46.2,
+   32.8,
+   8.2
+  ],
+  "wall_p1_mm": 0.8,
+  "wall_median_mm": 1.6
+ },
+ "proto_cap": {
+  "watertight": true,
+  "volume_mm3": 82.5,
+  "mass_g_petg": 0.1,
+  "bbox": [
+   7.6,
+   3.46,
+   6.2
+  ]
+ },
+ "slot_coupon": {
+  "watertight": true,
+  "volume_mm3": 1240.3,
+  "mass_g_petg": 1.58,
+  "bbox": [
+   29.0,
+   18.0,
+   3.0
+  ]
+ },
+ "prod_body": {
+  "watertight": true,
+  "volume_mm3": 1270.5,
+  "mass_g_petg": 1.61,
+  "bbox": [
+   31.0,
+   18.0,
+   7.4
+  ],
+  "wall_p1_mm": 0.76,
+  "wall_median_mm": 1.2
+ },
+ "prod_lid": {
+  "watertight": true,
+  "volume_mm3": 858.7,
+  "mass_g_petg": 1.09,
+  "bbox": [
+   31.0,
+   18.0,
+   4.19
+  ],
+  "wall_p1_mm": 0.61,
+  "wall_median_mm": 1.0
+ },
+ "clip": {
+  "watertight": true,
+  "volume_mm3": 3100.4,
+  "mass_g_petg": 3.94,
+  "bbox": [
+   35.0,
+   20.0,
+   9.05
+  ],
+  "wall_p1_mm": 0.72,
+  "wall_median_mm": 3.4
+ },
+ "magclip": {
+  "watertight": true,
+  "volume_mm3": 2252.7,
+  "mass_g_petg": 2.86,
+  "bbox": [
+   33.8,
+   20.0,
+   5.85
+  ]
+ },
+ "magbacker": {
+  "watertight": true,
+  "volume_mm3": 1099.1,
+  "mass_g_petg": 1.4,
+  "bbox": [
+   31.0,
+   16.0,
+   3.0
+  ]
+ },
+ "pendant": {
+  "watertight": true,
+  "volume_mm3": 2531.4,
+  "mass_g_petg": 3.21,
+  "bbox": [
+   40.6,
+   20.0,
+   7.85
+  ],
+  "wall_p1_mm": 0.7,
+  "wall_median_mm": 3.4
+ },
+ "watch18": {
+  "watertight": true,
+  "volume_mm3": 3879.1,
+  "mass_g_petg": 4.93,
+  "bbox": [
+   33.8,
+   22.0,
+   10.65
+  ]
+ },
+ "watch20": {
+  "watertight": true,
+  "volume_mm3": 4203.6,
+  "mass_g_petg": 5.34,
+  "bbox": [
+   33.8,
+   24.0,
+   10.65
+  ],
+  "wall_p1_mm": 0.81,
+  "wall_median_mm": 1.6
+ },
+ "watch22": {
+  "watertight": true,
+  "volume_mm3": 4528.1,
+  "mass_g_petg": 5.75,
+  "bbox": [
+   33.8,
+   26.0,
+   10.65
+  ]
+ },
+ "band_proto": {
+  "watertight": true,
+  "volume_mm3": 4485.0,
+  "mass_g_petg": 5.7,
+  "bbox": [
+   52.5,
+   24.8,
+   8.65
+  ],
+  "wall_p1_mm": 0.75,
+  "wall_median_mm": 3.4
+ },
+ "band_prod": {
+  "watertight": true,
+  "volume_mm3": 3203.3,
+  "mass_g_petg": 4.07,
+  "bbox": [
+   37.3,
+   24.8,
+   8.65
+  ]
+ },
+ "proto_components": {
+  "xiao": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.0
+  },
+  "usb": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.1
+  },
+  "battery": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.0
+  },
+  "micA": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.2
+  },
+  "micB": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.2
+  },
+  "gasketA": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.0
+  },
+  "gasketB": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.0
+  },
+  "button": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.0
+  },
+  "switch": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.0
+  },
+  "motor": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.0
+  }
+ },
+ "proto_comp_pairs": {
+  "xiao|battery": 0.0,
+  "xiao|micA": 0.0,
+  "xiao|micB": 0.0,
+  "xiao|gasketA": 0.0,
+  "xiao|gasketB": 0.0,
+  "xiao|button": 0.0,
+  "xiao|switch": 0.0,
+  "xiao|motor": 0.0,
+  "usb|battery": 0.0,
+  "usb|micA": 0.0,
+  "usb|micB": 0.0,
+  "usb|gasketA": 0.0,
+  "usb|gasketB": 0.0,
+  "usb|button": 0.0,
+  "usb|switch": 0.0,
+  "usb|motor": 0.0,
+  "battery|micA": 0.0,
+  "battery|micB": 0.0,
+  "battery|gasketA": 0.0,
+  "battery|gasketB": 0.0,
+  "battery|button": 0.0,
+  "battery|switch": 0.0,
+  "battery|motor": 0.0,
+  "micA|micB": 0.0,
+  "micA|gasketB": 0.0,
+  "micA|button": 0.0,
+  "micA|switch": 0.0,
+  "micA|motor": 0.0,
+  "micB|gasketA": 0.0,
+  "micB|button": 0.0,
+  "micB|switch": 0.0,
+  "micB|motor": 0.0,
+  "gasketA|gasketB": 0.0,
+  "gasketA|button": 0.0,
+  "gasketA|switch": 0.0,
+  "gasketA|motor": 0.0,
+  "gasketB|button": 0.0,
+  "gasketB|switch": 0.0,
+  "gasketB|motor": 0.0,
+  "button|switch": 0.0,
+  "button|motor": 0.0,
+  "switch|motor": 0.0
+ },
+ "proto_body_lid_interference_mm3": 0.0,
+ "prod_components": {
+  "cell": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.07
+  },
+  "pcb": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.26
+  },
+  "parts": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.4
+  },
+  "usbc": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.07
+  },
+  "mics": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.42
+  },
+  "tact": {
+   "interference_mm3": 0.0,
+   "clearance_mm": 0.15
+  }
+ },
+ "attachments": {
+  "posed_proto_clip": {
+   "interference_mm3": 0.0,
+   "tongue_slot_gap_mm": 0.14,
+   "mic_keepout_hit_mm3": 0.0,
+   "usb_keepout_hit_mm3": 0.0
+  },
+  "posed_proto_magclip": {
+   "interference_mm3": 0.0,
+   "tongue_slot_gap_mm": 0.14,
+   "mic_keepout_hit_mm3": 0.0,
+   "usb_keepout_hit_mm3": 0.0
+  },
+  "posed_proto_pendant": {
+   "interference_mm3": 0.0,
+   "tongue_slot_gap_mm": 0.14,
+   "mic_keepout_hit_mm3": 0.0,
+   "usb_keepout_hit_mm3": 0.0
+  },
+  "posed_proto_watch20": {
+   "interference_mm3": 0.0,
+   "tongue_slot_gap_mm": 0.14,
+   "mic_keepout_hit_mm3": 0.0,
+   "usb_keepout_hit_mm3": 0.0
+  },
+  "posed_proto_watch22": {
+   "interference_mm3": 0.0,
+   "tongue_slot_gap_mm": 0.14,
+   "mic_keepout_hit_mm3": 0.0,
+   "usb_keepout_hit_mm3": 0.0
+  },
+  "posed_proto_band": {
+   "interference_mm3": 0.0,
+   "tongue_slot_gap_mm": 0.14,
+   "mic_keepout_hit_mm3": 0.0,
+   "usb_keepout_hit_mm3": 0.0
+  },
+  "posed_prod_clip": {
+   "interference_mm3": 0.0,
+   "tongue_slot_gap_mm": 0.15,
+   "mic_keepout_hit_mm3": 0.0,
+   "usb_keepout_hit_mm3": 0.0
+  },
+  "posed_prod_pendant": {
+   "interference_mm3": 0.0,
+   "tongue_slot_gap_mm": 0.15,
+   "mic_keepout_hit_mm3": 0.0,
+   "usb_keepout_hit_mm3": 0.0
+  },
+  "posed_prod_watch20": {
+   "interference_mm3": 0.0,
+   "tongue_slot_gap_mm": 0.15,
+   "mic_keepout_hit_mm3": 0.0,
+   "usb_keepout_hit_mm3": 0.0
+  },
+  "posed_prod_band": {
+   "interference_mm3": 0.0,
+   "tongue_slot_gap_mm": 0.15,
+   "mic_keepout_hit_mm3": 0.0,
+   "usb_keepout_hit_mm3": 0.0
+  }
+ },
+ "latch": {
+  "release_press_N": 2.1,
+  "tab_travel_mm": 2.32,
+  "arm_strain_pct": 1.15,
+  "bump_shear_N": 282,
+  "slide_off_if_10deg_draft_N": 20,
+  "dovetail_pull_off_N": 936
+ }
+}

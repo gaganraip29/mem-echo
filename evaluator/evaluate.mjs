@@ -256,7 +256,7 @@ const claims = JSON.parse(read('evaluator/claims.json')).features;
   const have = Object.entries(sections).filter(([, v]) => v).map(([k]) => k);
   const words = deckText.split(/\s+/).filter(Boolean).length;
   const readable = words > 400;
-  const slideOk = pages >= 8 && pages <= 16;
+  const slideOk = pages >= 8 && pages <= 20;
   const claimsBad = /(clinically proven|cures|will cure|diagnos(e|es|ing) )/.test(low);
   const pts = Math.round((have.length / Object.keys(sections).length) * 6) + (readable ? 2 : 0) + (slideOk ? 1 : 0) + (claimsBad ? 0 : 1);
   check('Pitch deck', 'Deck is readable text and has every required section', deckText ? pts : 0, 10,

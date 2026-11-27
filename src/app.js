@@ -31,7 +31,9 @@ const pod = new EchoPod(); // optional clip-on mic + button; the app works fully
 
 const $ = (sel) => document.querySelector(sel);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const persist = () => saveState(S);
+// Demo links (#shot=…) run on in-memory demo data and never touch the person's stored data.
+const SHOT_MODE = typeof location !== 'undefined' && /^#shot=/.test(location.hash);
+const persist = () => (SHOT_MODE ? Promise.resolve() : saveState(S));
 const L = () => S.settings.lang;
 const cg = () => S.caregiver.name || 'family';
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
@@ -1334,6 +1336,9 @@ function levelWarnings(level) {
 
 async function beginListening() {
   if (!speechInputSupported()) { openTyping(); return; }
+  // Family can forbid sending voice to the browser's speech service (Google in Chrome).
+  const lang = L() === 'hi' ? 'hi-IN' : 'en-IN';
+  if (!usesEchoModel(lang) && S.settings.allowBrowserSpeech === false) { openTyping(); setReply({ text: t(L()).browserSpeechOff }); return; }
   stopSpeaking();
   ui.resumeAfterTell = await pauseCapture();
   ui.mode = 'listening';
@@ -1563,7 +1568,19 @@ function renderFamily() {
     field('Engine for English', engSel),
     h('p', { class: 'muted' }, eng.ready
       ? `Same models as the Echo Notes Android app, chosen by benchmark (Parakeet beat Moonshine in every noisy test). Runs on the Echo server (${eng.engine}), not Google; no keys, no per-minute cost. Hindi and Hinglish use the browser's service, because Parakeet is an English model.`
-      : `Not loaded: ${eng.reason || 'server not reachable'}. Using the browser's speech service.`)));
+      : `Not loaded: ${eng.reason || 'server not reachable'}. Using the browser's speech service.`),
+    (() => {
+      const allow = h('input', { type: 'checkbox' });
+      allow.checked = S.settings.allowBrowserSpeech !== false;
+      allow.addEventListener('change', async () => { S.settings.allowBrowserSpeech = allow.checked; await persist(); });
+      return h('label', { class: 'field inline' }, allow, h('span', {}, "Allow voice through the browser's speech service (Google in Chrome) for Hindi, or when Echo's model is not loaded. Off = type instead; no audio goes to Google."));
+    })(),
+    h('table', { class: 'data-table' },
+      h('tr', {}, h('th', {}, 'Data'), h('th', {}, 'Stored'), h('th', {}, 'Processed')),
+      h('tr', {}, h('td', {}, 'Notes, transcripts, recordings, reminders'), h('td', {}, 'Only on this phone'), h('td', {}, 'On this phone')),
+      h('tr', {}, h('td', {}, 'English speech'), h('td', {}, 'Not stored'), h('td', {}, 'Echo server you run, in memory, then discarded')),
+      h('tr', {}, h('td', {}, 'Hindi speech'), h('td', {}, 'Not stored by Echo'), h('td', {}, "Browser's speech service (Google in Chrome), if allowed above")),
+      h('tr', {}, h('td', {}, 'Family digest'), h('td', {}, 'Echo server'), h('td', {}, 'Topics, statuses and counts only')))));
 
   // family link (relay)
   const linkOn = h('input', { type: 'checkbox' });
@@ -1756,8 +1773,8 @@ function bindFamily() {
 // ---------- start ----------
 
 async function init() {
-  S = (await loadState()) || demoState();
-  if (await cleanupClips(S)) await persist();
+  S = SHOT_MODE ? demoState() : (await loadState()) || demoState();
+  if (!SHOT_MODE && (await cleanupClips(S))) await persist();
   await persist();
 
   await detectEngine();
@@ -1821,6 +1838,43 @@ async function init() {
   const engineTimer = setInterval(async () => { if ((await detectEngine()).ready) clearInterval(engineTimer); }, 15000);
   syncFamily();
   setTimeout(checkMeds, 3000);
+  // Demo links for screenshots and judges: #shot=voice | note | ring | family (see deck/screens.mjs)
+  const shot = (location.hash.match(/^#shot=(\w+)/) || [])[1];
+  if (shot) runShot(shot);
+}
+
+/** Opens one screen with demo data, so it can be shown or screenshotted without a microphone. */
+async function runShot(shot) {
+  $('#start-screen').hidden = true;
+  $('#home').hidden = false;
+  renderHome();
+  if (shot === 'voice') {
+    simulateDay();
+  } else if (shot === 'note') {
+    const { note } = await createNote({
+      kind: 'conversation',
+      segments: [
+        'Doctor said the knee is much better now',
+        'You must walk for 20 minutes every morning',
+        'Take the calcium tablet after lunch for one month',
+        'You must come back for a check up tomorrow at 11 am',
+      ],
+    });
+    openNote(note.id);
+  } else if (shot === 'ring') {
+    const med = S.medicines.find((m) => isMedicineLike(m.name)) || S.medicines[0];
+    if (med) ring(med, { test: true });
+  } else if (shot === 'family') {
+    // Make a realistic day through the app's own handlers, then send the digest to the family page.
+    S.settings.pairCode = '424242';
+    S.settings.familyLink = true;
+    for (const text of ['I had lunch', 'what day is it', 'what day is it', 'what day is it', 'I brushed my teeth', 'did I take my tablet']) {
+      await handleInput({ text, confidence: null, typed: true });
+    }
+    await persist();
+    while (syncing) await sleep(100); // the start-up sync may still be running
+    await syncFamily();
+  }
 }
 
 init();

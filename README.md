@@ -56,7 +56,9 @@ Open `/family.html` on your own phone and enter the code from the app's Family s
 - **Voice messages:** record a short message ("Ma, I'll call at 7"); it plays on the phone and you see when it was heard. "Play my messages" replays them.
 - Only the phone can create a family code on the server; unknown codes get "not found" and guessing is rate-limited.
 
-### Echo Pod (optional hardware)
+### Echo Pod (optional hardware, best way to use Echo)
+Worn as a pendant, on a wrist strap or clipped to a pocket, so the phone can stay in a pocket or bag. Enclosure designs (20 × 15 × 9 mm curved diamond, plus pendant, strap and clip), the larger prototype case and the parts list are in **[hardware/](hardware/README.md)**. Nothing is printed yet and the pod firmware is not written yet; the app side (protocol, decoding, button events) is built and tested.
+
 **Scan for Echo Pod** pairs the clip-on Bluetooth mic (Chrome). Short press = start or stop listening, hold = tell or ask, press while a reminder rings = Done. The app works fully without it.
 Protocol (same as the Android app): service `e5c0a000-6f2b-4a8c-9d4e-0c1a2b3c4d5e`; AUDIO notify `[seq u16][codec 0 = PCM16 16 kHz, 1 = IMA-ADPCM][payload]`; CONTROL write `0x01` start / `0x02` stop / `0x03` bookmark; STATUS notify `[battery %][flags: bit0 button held, bit1 charging]`.
 
@@ -76,7 +78,7 @@ node evaluator/evaluate.mjs --docker-wsl   # same, with Docker inside WSL Ubuntu
 The evaluator imitates a first-pass screening pipeline: it starts the app with no keys, checks the page and API, scans for secrets, counts original code, runs the test suite and **54 voice scenarios** (English, Hinglish, Hindi, corrections, noise, ambiguity, safety, care), reads the **pitch deck PDF**, and **cross-checks every claim in the deck against the code** (`evaluator/claims.json` lists what is built and what is only planned). It writes `evaluator/REPORT.md`. An optional `--judge` flag adds an LLM review if you set `ANTHROPIC_API_KEY`; it is off by default and not needed.
 It checks that the project meets *our* criteria. It cannot test a real microphone or a real pod, and it is not a measure of benefit to patients.
 
-Pitch deck: `deck/Echo-Yaad-pitch-deck.pdf`, rebuilt from the same claims file with `node deck/build-deck.mjs`.
+Pitch deck: `deck/Echo-Yaad-pitch-deck.pdf`, rebuilt from the same claims file with `node deck/build-deck.mjs`. Its screenshots come from the real app via demo links (`/#shot=voice`, `/#shot=note`, `/#shot=ring`, `/#shot=family`; run `node deck/screens.mjs`). Demo links use in-memory demo data and never touch stored data.
 
 **How it was built:** requirements, prompts and much of this README were dictated with **Wispr Flow** and turned into code with an AI coding assistant (Claude Code).
 
@@ -130,9 +132,17 @@ The first four rows come from the Echo Notes benchmark (`EchoNotes/eval/RESULTS.
 
 ## Privacy and honesty
 
-- Notes and recordings stay on the phone. Listening is always visible, with Pause and Stop.
-- **English speech is recognised by our own model on the Echo server**, not Google. Hindi/Hinglish still uses the browser's speech service (Google in Chrome) until we add a Hindi model.
-- The family digest has topics and statuses only, never transcripts or recordings. Sharing can be switched off.
+**Where each piece of data goes** (stored is not the same as processed):
+
+| Data | Stored | Processed | Who can see it |
+|---|---|---|---|
+| Notes, transcripts, recordings, reminders, where things are | **Only on the phone** (browser storage) | On the phone | The person; family through the PIN on that phone |
+| English speech | **Not stored** | Streamed to the Echo server you run (your Docker container), transcribed in memory, then discarded | Nobody |
+| Hindi / Hinglish speech | Not stored by Echo | The browser's speech service (**Google in Chrome**) | Google, under the browser's terms. The family can switch this off; then Hindi users type |
+| Family digest | Echo server | Topics, statuses and counts only; never transcripts or audio | Family members who have the code |
+| Family voice messages and family reminders | Echo server until the phone picks them up, then on the phone | — | The person |
+
+- Listening is always visible, with Pause and Stop. Sharing with family can be switched off.
 - Speech recognition is less accurate for people with dementia (published research), so every important action is read back and your own recording is played.
 - Reminders become less effective as dementia progresses; Echo is for early stages and works best with a caregiver in the loop.
 - We claim no clinical benefit. A pilot with caregivers and a clinician is planned to measure real effect.
