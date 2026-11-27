@@ -1,6 +1,6 @@
 # Echo Yaad — automated evaluation
 
-**Score: 100 / 100** (PASS) · 2026-11-27 19:43
+**Score: 100 / 100** (PASS) · 2026-11-27 20:24
 
 | Section | Check | Points | Detail |
 |---|---|---|---|
@@ -9,13 +9,13 @@
 | Build and start | App page and family page are served | 5/5 |  |
 | No secrets | No keys in the repo and none required to run | 5/5 |  |
 | Own code | At least 300 lines of original code | 5/5 | 4349 non-blank, non-comment lines across 17 files |
-| Tests | The project test suite passes | 10/10 | 127 tests passed |
+| Tests | The project test suite passes | 10/10 | 116 tests passed |
 | Scenarios | Voice scenarios pass (54 cases) | 25/25 | 54/54 |
 | Voice-first coverage | Scenarios cover the cases real users hit | 10/10 | covered: 12/12; missing: none |
 | Live API | Family link works against the running app (unknown code refused, reminder delivered once, bad input refused) | 5/5 |  |
 | Speech model | Echo's own speech model understands spoken requests end to end (11 clips through the live API) | 10/10 | Parakeet-TDT 0.6B v2 (int8): 0.7% word error, 11/11 intents |
-| Pitch deck | Deck is readable text and has every required section | 10/10 | 14 pages, 2737 words; missing: none |
-| Deck vs code | Every claim in the deck is backed by the code, and nothing planned is shown as built | 15/15 | 18/18 implemented claims have evidence; not in deck: none; planned shown as built: none; test count in deck 127 vs 127 |
+| Pitch deck | Deck is readable text and has every required section | 10/10 | 14 pages, 2750 words; missing: none |
+| Deck vs code | Every claim in the deck is backed by the code, and nothing planned is shown as built | 15/15 | 18/18 implemented claims have evidence; not in deck: none; planned shown as built: none; test count in deck 116 vs 116 |
 
 ## Failed scenarios
 - none

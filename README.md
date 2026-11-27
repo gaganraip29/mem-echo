@@ -66,7 +66,8 @@ English, Hindi and Hinglish, for voice and screen.
 ## Automated testing and the evaluator
 
 ```bash
-npm test                                   # 127 tests: understanding, notes, pod audio, lookups, care logic, family API, speech model
+npm test                                   # 116 tests (understanding, notes, pod audio, lookups, care logic, family API)
+                                           # + 11 speech tests after `npm install` and `node tools/get-models.mjs`
 node evaluator/evaluate.mjs                # screening-style evaluation, local server
 node evaluator/evaluate.mjs --docker       # builds and tests the real container (docker on PATH)
 node evaluator/evaluate.mjs --docker-wsl   # same, with Docker inside WSL Ubuntu on Windows

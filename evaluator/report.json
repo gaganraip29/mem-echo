@@ -41,7 +41,7 @@
       "name": "The project test suite passes",
       "points": 10,
       "max": 10,
-      "detail": "127 tests passed"
+      "detail": "116 tests passed"
     },
     {
       "section": "Scenarios",
@@ -76,14 +76,14 @@
       "name": "Deck is readable text and has every required section",
       "points": 10,
       "max": 10,
-      "detail": "14 pages, 2737 words; missing: none"
+      "detail": "14 pages, 2750 words; missing: none"
     },
     {
       "section": "Deck vs code",
       "name": "Every claim in the deck is backed by the code, and nothing planned is shown as built",
       "points": 15,
       "max": 15,
-      "detail": "18/18 implemented claims have evidence; not in deck: none; planned shown as built: none; test count in deck 127 vs 127"
+      "detail": "18/18 implemented claims have evidence; not in deck: none; planned shown as built: none; test count in deck 116 vs 116"
     }
   ],
   "scenarios": [

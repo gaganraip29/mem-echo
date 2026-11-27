@@ -122,7 +122,7 @@ let testCount = 0;
 {
   const r = spawnSync('npm', ['test'], { cwd: ROOT, encoding: 'utf8', shell: true });
   const out = (r.stdout || '') + (r.stderr || '');
-  testCount = [...out.matchAll(/(\d+) [a-z ()]*tests? passed/g)].reduce((n, m) => n + Number(m[1]), 0);
+  testCount = [...out.matchAll(/(\d+) (?!speech)[a-z ()]*tests? passed/g)].reduce((n, m) => n + Number(m[1]), 0);
   const failed = /FAIL /.test(out) || r.status !== 0;
   check('Tests', 'The project test suite passes', failed ? 0 : 10, 10, `${testCount} tests passed${failed ? ' (some failed)' : ''}`);
 }

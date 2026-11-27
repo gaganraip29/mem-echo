@@ -12,7 +12,7 @@ const planned = claims.filter((c) => c.status === 'PLANNED');
 
 // Count tests by running them, so the number on the slide is the real one.
 const run = spawnSync('npm', ['test'], { cwd: ROOT, encoding: 'utf8', shell: true });
-const testCount = [...(run.stdout + run.stderr).matchAll(/(\d+) [a-z ()]*tests? passed/g)].reduce((n, m) => n + Number(m[1]), 0);
+const testCount = [...(run.stdout + run.stderr).matchAll(/(\d+) (?!speech)[a-z ()]*tests? passed/g)].reduce((n, m) => n + Number(m[1]), 0);
 
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const li = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
@@ -89,7 +89,7 @@ slide('Speech: measured, not assumed', `
   <p class="note">Speed: Parakeet 110M transcribes about 20× faster than real time on a laptop CPU. <b>docker compose up</b> builds in about a minute and the app answers in about 4 seconds; the model is fetched in the background (about 80 seconds, once) and the browser's recogniser covers the gap, or covers everything if there is no internet or under 1 GB of memory. We added two things to the app's settings, both measured: the family's own names as "hotwords" (Indian names were the commonest error: "Meena" was heard as "Mina") and 0.25 s of padding around each utterance. Benchmarks: EchoNotes/eval/RESULTS.md. Synthetic test voices are clean, so real-world error is higher.</p>`, 'dense');
 
 // 6 Built today
-slide('Built today', `<p class="lead">Every line below is backed by code and tests in the repository. ${testCount} automated tests pass, and an evaluator script checks the claims in this deck against the code.</p>
+slide('Built today', `<p class="lead">Every line below is backed by code and tests in the repository. ${testCount} automated tests pass, plus 11 speech tests on recorded clips once the speech model is installed, and an evaluator script checks the claims in this deck against the code.</p>
   <ul class="two">${built.map((c) => `<li>${esc(c.title)}</li>`).join('')}</ul>
   <p class="note">How we built it: requirements, prompts and much of the README were dictated with Wispr Flow and turned into code with an AI coding assistant (Claude Code). Every claim on this slide is checked against the code by <b>node evaluator/evaluate.mjs</b>.</p>`, 'dense');
 
