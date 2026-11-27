@@ -1,0 +1,13 @@
+[
+  { "file": "01-remind.wav", "voice": "Microsoft Zira Desktop", "text": "Remind me to call Meena at seven in the evening.", "intent": "set_reminder" },
+  { "file": "02-kept.wav", "voice": "Microsoft David Desktop", "text": "I kept my spectacles in the top drawer.", "intent": "save_item" },
+  { "file": "03-where.wav", "voice": "Microsoft Hazel Desktop", "text": "Where are my glasses?", "intent": "find_item" },
+  { "file": "04-did-take.wav", "voice": "Microsoft Zira Desktop", "text": "Did I take my blood pressure tablet?", "intent": "did_take" },
+  { "file": "05-had-lunch.wav", "voice": "Microsoft David Desktop", "text": "I had lunch.", "intent": "took_it" },
+  { "file": "06-what-day.wav", "voice": "Microsoft Hazel Desktop", "text": "What day is it today?", "intent": "what_day" },
+  { "file": "07-number.wav", "voice": "Microsoft Zira Desktop", "text": "Tell me Ramesh number.", "intent": "ask_note" },
+  { "file": "08-lost.wav", "voice": "Microsoft David Desktop", "text": "I am lost.", "intent": "lost" },
+  { "file": "09-todos.wav", "voice": "Microsoft Hazel Desktop", "text": "What do I need to do?", "intent": "todos" },
+  { "file": "10-messages.wav", "voice": "Microsoft Zira Desktop", "text": "Play my messages.", "intent": "messages" },
+  { "file": "11-doctor.wav", "voice": "Microsoft David Desktop", "text": "The doctor said the knee is much better now. You must walk for twenty minutes every morning, and come back for a check up next month.", "intent": "unknown" }
+]

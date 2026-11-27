@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Echo Yaad — record first, remember later. A voice memory assistant that turns what you hear and say into notes, to-dos and reminders.">
+  <title>Echo Yaad — your day, written down</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23ea580c'/%3E%3Crect x='40' y='22' width='20' height='38' rx='10' fill='white'/%3E%3Cpath d='M30 50a20 20 0 0 0 40 0' stroke='white' stroke-width='6' fill='none'/%3E%3Crect x='47' y='70' width='6' height='12' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <!-- First tap: lets the browser play sound and use the microphone -->
+  <div id="start-screen" class="screen center">
+    <div class="logo">Echo <span>Yaad</span></div>
+    <p class="tagline">Your day, written down. Ask when you forget.</p>
+    <button id="start-btn" class="big-btn primary">Tap to start Echo</button>
+    <p id="start-note" class="muted"></p>
+  </div>
+
+  <main id="home" class="screen" hidden>
+    <header class="top">
+      <div id="day" class="day"></div>
+      <div class="top-actions">
+        <button id="lang-btn" class="chip" aria-label="Change language"></button>
+        <button id="family-btn" class="chip" aria-label="Family screen"></button>
+      </div>
+    </header>
+
+    <section id="orient" class="orient" aria-live="polite"></section>
+
+    <section id="pod-bar" class="pod-bar" aria-live="polite"></section>
+
+    <section id="next-card" class="next" aria-live="polite"></section>
+
+    <!-- Listening all day (like an AI pendant) + quick Tell / Ask -->
+    <section class="controls">
+      <div id="capture-off" class="record-wrap">
+        <button id="capture-btn" class="record-btn" aria-label="Start listening">
+          <span class="rec-icon"></span><span id="capture-label">Start listening</span>
+        </button>
+        <p id="capture-hint" class="control-hint small"></p>
+        <button id="demo-day" class="link demo-link">▶ No mic? Simulate a day</button>
+      </div>
+      <div id="capture-on" class="capture-card" hidden>
+        <div class="capture-head"><span class="rec-dot small"></span><b id="capture-status"></b></div>
+        <div id="capture-count" class="capture-count"></div>
+        <div id="capture-live" class="capture-live"></div>
+        <div class="capture-actions">
+          <button id="capture-pause" class="small-btn"></button>
+          <button id="capture-stop" class="small-btn danger"></button>
+        </div>
+      </div>
+      <div class="talk-wrap">
+        <button id="talk" class="talk" aria-label="Hold to tell or ask">
+          <svg viewBox="0 0 24 24" width="54" height="54" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+        </button>
+        <p id="talk-label" class="control-hint"></p>
+      </div>
+    </section>
+    <button id="lost-btn" class="lost-btn"></button>
+    <div class="level"><div id="level-bar"></div></div>
+    <p id="hint-msg" class="hint-msg" aria-live="assertive"></p>
+
+    <section id="reply" class="reply" aria-live="polite" hidden>
+      <p id="heard" class="heard"></p>
+      <p id="reply-text" class="reply-text"></p>
+      <div id="reply-card"></div>
+      <div id="reply-actions" class="actions"></div>
+    </section>
+
+    <p id="support-note" class="support-note" hidden>Voice input needs Google Chrome (Android or computer). You can type below instead.</p>
+
+    <section id="messages-box" class="messages" aria-live="polite" hidden></section>
+
+    <section class="block" id="routine-block">
+      <h2 id="routine-title">Routine</h2>
+      <div id="routine-box"></div>
+    </section>
+
+    <section class="block">
+      <h2 id="day-title">Your day</h2>
+      <div id="day-box"></div>
+    </section>
+
+    <section class="block">
+      <h2 id="todo-title">To do</h2>
+      <div id="todo-box"></div>
+    </section>
+
+    <section class="block">
+      <h2 id="notes-title">Notes</h2>
+      <div id="notes-list" class="notes-list"></div>
+    </section>
+
+    <details id="type-box" class="type-box">
+      <summary id="type-summary">Type instead</summary>
+      <form id="type-form">
+        <input id="type-input" autocomplete="off" placeholder="I need to pay the electricity bill tomorrow at 11 am">
+        <button id="type-send" class="small-btn primary" type="submit">Send</button>
+      </form>
+    </details>
+
+    <div id="hints" class="hints"></div>
+  </main>
+
+  <!-- One note: summary, to-dos, reminders, transcript -->
+  <div id="note-screen" class="note-screen" hidden>
+    <button id="note-back" class="small-btn">← Back</button>
+    <div id="note-body"></div>
+  </div>
+
+  <!-- Reminder: looks like an incoming call -->
+  <div id="ring-screen" class="ring" hidden>
+    <div id="ring-title" class="ring-title"></div>
+    <img id="ring-photo" class="ring-photo" alt="">
+    <div id="ring-name" class="ring-name"></div>
+    <div id="ring-time" class="ring-time"></div>
+    <p id="ring-hint" class="hint-msg"></p>
+    <div class="ring-actions">
+      <button id="ring-done" class="big-btn yes">Done</button>
+      <div class="ring-talk-wrap">
+        <button id="ring-talk" class="talk small" aria-label="Hold to talk">
+          <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+        </button>
+        <div id="ring-talk-label" class="control-hint"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- "I'm lost": calm, big, one thing to do -->
+  <div id="lost-screen" class="lost" hidden></div>
+
+  <!-- Family PIN -->
+  <div id="pin-dialog" class="modal" hidden>
+    <form id="pin-form" class="modal-box">
+      <h2>Family screen</h2>
+      <p class="muted">Enter the 4-digit family PIN (demo: 1234)</p>
+      <input id="pin-input" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN">
+      <p id="pin-error" class="error"></p>
+      <div class="actions">
+        <button type="submit" class="small-btn primary">Open</button>
+        <button type="button" id="pin-cancel" class="small-btn">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Family screen -->
+  <div id="family" class="family" hidden>
+    <header class="fam-top">
+      <h1>Family screen</h1>
+      <button id="family-close" class="small-btn">← Back to Echo</button>
+    </header>
+    <div id="family-body"></div>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

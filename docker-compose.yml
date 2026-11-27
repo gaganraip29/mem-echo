@@ -1,0 +1,14 @@
+services:
+  echo-yaad:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # Speech model fetched in the background after start (the app works before it arrives):
+      # standard = Parakeet-TDT 110M (fast, small); best = Parakeet-TDT 0.6B v2 (more accurate, ~460 MB).
+      ASR_MODEL: standard
+    volumes:
+      - echo-data:/data   # family link data and the downloaded speech model survive restarts
+    restart: unless-stopped
+volumes:
+  echo-data:

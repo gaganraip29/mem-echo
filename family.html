@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Echo Yaad — Family link</title>
+  <style>
+    :root { --orange: #ea580c; --ink: #111827; --muted: #6b7280; --line: #e5e7eb; --green: #16a34a; --red: #b91c1c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; color: var(--ink); background: #faf8f4; }
+    main { max-width: 720px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    h1 { font-size: 24px; margin: 4px 0; } h1 span { color: var(--orange); }
+    h2 { font-size: 18px; margin: 0 0 8px; }
+    .card { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+    .flag { background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 8px 12px; margin: 6px 0; font-weight: 600; }
+    .alert { background: #fee2e2; border-color: var(--red); }
+    .row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .row:last-child { border-bottom: 0; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .stats { display: flex; gap: 20px; font-size: 16px; color: var(--muted); flex-wrap: wrap; } .stats b { font-size: 28px; color: var(--ink); }
+    .ok { color: var(--green); font-weight: 700; } .bad { color: var(--red); font-weight: 700; } .wait { color: var(--muted); }
+    input, button { font: inherit; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); }
+    button { background: var(--orange); color: #fff; border-color: var(--orange); font-weight: 700; cursor: pointer; }
+    button.ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+    button.rec { background: var(--red); border-color: var(--red); }
+    form { display: grid; gap: 8px; } label { display: grid; gap: 4px; font-weight: 600; }
+    .inline { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+    .inline input { width: auto; }
+    .voice { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    audio { height: 36px; }
+    .msg { min-height: 20px; font-weight: 600; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Echo <span>Yaad</span> · Family link</h1>
+
+  <section id="login" class="card">
+    <h2>Enter the family code</h2>
+    <p class="muted">On the phone: Echo Yaad → Family (PIN) → "Family link" shows a 6-digit code.</p>
+    <form id="code-form">
+      <input id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="off" aria-label="Family code">
+      <button type="submit">Connect</button>
+    </form>
+    <p id="login-msg" class="bad"></p>
+  </section>
+
+  <div id="view" hidden>
+    <section class="card" id="head"></section>
+    <section id="flags"></section>
+    <section class="card alert" id="alerts-box" hidden></section>
+    <section class="card"><h2>Reminders and tablets today</h2><div id="meds"></div></section>
+    <section class="card"><h2>Done today (as told to Echo)</h2><div id="acts"></div></section>
+    <section class="card"><h2>Routine</h2><div id="routines"></div></section>
+    <section class="card"><h2>Conversations today</h2><div id="notes"></div><p class="muted">Topics only. Transcripts and recordings never leave the phone.</p></section>
+    <section class="card"><h2>Asked several times</h2><div id="repeats"></div></section>
+
+    <section class="card">
+      <h2>Send a voice message</h2>
+      <p class="muted">A familiar voice calms. It plays on the phone within about 20 seconds (max 30 seconds).</p>
+      <div class="voice" id="msg-voice"></div>
+      <label>From<input id="m-by" maxlength="30" placeholder="Priya"></label>
+      <button id="send-msg" type="button" disabled>Send voice message</button>
+      <p id="msg-status" class="msg"></p>
+      <div id="msgs"></div>
+    </section>
+
+    <section class="card">
+      <h2>Add a reminder</h2>
+      <form id="rem-form">
+        <label>What should it say?<input id="r-text" maxlength="120" placeholder="Take your sugar tablet" required></label>
+        <label>Time<input id="r-time" type="time" value="21:00" required></label>
+        <label class="inline"><input id="r-daily" type="checkbox"> Every day</label>
+        <label>From<input id="r-by" maxlength="30" placeholder="Priya"></label>
+        <div>
+          <p class="muted" style="margin:0 0 6px">Optional: record it in your own voice. It plays when the reminder rings.</p>
+          <div class="voice" id="rem-voice"></div>
+        </div>
+        <button type="submit">Send reminder</button>
+      </form>
+      <p id="rem-status" class="msg"></p>
+      <div id="sent"></div>
+    </section>
+    <button id="logout" class="ghost">Use a different code</button>
+  </div>
+</main>
+
+<script type="module">
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let code = localStorage.getItem('echo-family-code') || '';
+  const label = { taken: ['Done', 'ok'], upcoming: ['Not due yet', 'wait'], missed: ['Missed — no answer', 'bad'], unanswered: ['Rang, no answer', 'bad'], unrecorded: ['No record', 'bad'] };
+  const clock = (ts) => new Date(ts).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+
+  // ---- a small voice recorder (needs https or localhost) ----
+  function recorder(box, onReady) {
+    const st = { blob: null, mime: '', rec: null, timer: null };
+    const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'ghost', textContent: '● Record' });
+    const player = document.createElement('audio');
+    player.controls = true;
+    player.hidden = true;
+    const clear = Object.assign(document.createElement('button'), { type: 'button', className: 'ghost', textContent: 'Remove', hidden: true });
+    box.append(btn, player, clear);
+    if (!navigator.mediaDevices || !window.MediaRecorder) { btn.disabled = true; btn.textContent = 'Recording needs https or localhost'; }
+    btn.onclick = async () => {
+      if (st.rec) { st.rec.stop(); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const rec = new MediaRecorder(stream);
+        const parts = [];
+        rec.ondataavailable = (e) => parts.push(e.data);
+        rec.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          clearTimeout(st.timer);
+          st.rec = null;
+          st.mime = (rec.mimeType || 'audio/webm').replace(/\s/g, '');
+          st.blob = new Blob(parts, { type: st.mime });
+          player.src = URL.createObjectURL(st.blob);
+          player.hidden = false; clear.hidden = false;
+          btn.textContent = '● Record again'; btn.className = 'ghost';
+          onReady(true);
+        };
+        rec.start();
+        st.rec = rec;
+        btn.textContent = '■ Stop'; btn.className = 'rec';
+        st.timer = setTimeout(() => rec.state === 'recording' && rec.stop(), 30000);
+      } catch { btn.textContent = 'Microphone blocked'; }
+    };
+    clear.onclick = () => { st.blob = null; player.hidden = true; clear.hidden = true; btn.textContent = '● Record'; onReady(false); };
+    st.base64 = () => new Promise((resolve) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(',')[1]);
+      r.readAsDataURL(st.blob);
+    });
+    st.reset = () => clear.onclick();
+    return st;
+  }
+  const msgRec = recorder($('#msg-voice'), (ok) => { $('#send-msg').disabled = !ok; });
+  const remRec = recorder($('#rem-voice'), () => {});
+
+  async function refresh() {
+    if (!code) return;
+    let res;
+    try { res = await fetch(`/api/state?code=${code}`); } catch { return; }
+    if (res.status === 404) {
+      $('#view').hidden = true; $('#login').hidden = false;
+      $('#login-msg').textContent = 'Code not found. Open Echo Yaad on the phone (with Family link switched on), wait 20 seconds, then try again.';
+      return;
+    }
+    if (!res.ok) return;
+    const data = await res.json();
+    $('#login').hidden = true; $('#view').hidden = false;
+    const d = data.digest;
+    if (!d) { $('#head').innerHTML = '<b>Waiting for the phone…</b><p class="muted">Keep Echo Yaad open on the phone. This page fills in within 20 seconds.</p>'; return; }
+    $('#head').innerHTML = `<h2>${esc(d.name || 'Today')}</h2>
+      <div class="stats"><span><b>${d.notes.count}</b> notes</span><span><b>${d.todos.open}</b> to-dos open</span><span><b>${d.todos.done}</b> done today</span></div>
+      <p class="muted">Last update from the phone ${clock(d.syncedAt)}</p>`;
+    $('#flags').innerHTML = (d.flags || []).map((f) => `<div class="flag">⚠ ${esc(f)}</div>`).join('') || '<div class="card"><b class="ok">Nothing unusual today.</b></div>';
+    const alerts = data.alerts.filter((a) => a.t > Date.now() - 24 * 3600000);
+    $('#alerts-box').hidden = !alerts.length;
+    $('#alerts-box').innerHTML = '<h2>“I\'m lost” alerts</h2>' + alerts.map((a) => `<div class="row"><span>${clock(a.t)} · ${esc(a.address || 'no address saved')}</span>${a.lat ? `<a href="https://www.google.com/maps?q=${Number(a.lat)},${Number(a.lon)}" target="_blank" rel="noopener">Open map</a>` : '<span class="muted">no GPS</span>'}</div>`).join('');
+    $('#meds').innerHTML = d.meds.map((m) => `<div class="row"><span>${esc(m.time)} · ${esc(m.name)}${m.by ? ` <span class="muted">(from ${esc(m.by)})</span>` : ''}${m.heardAt && m.state !== 'taken' ? ` <span class="muted">· heard “taken” at ${clock(m.heardAt)}, not confirmed</span>` : ''}</span><span class="${label[m.state][1]}">${label[m.state][0]}${m.at ? ' ' + clock(m.at) : ''}</span></div>`).join('') || '<p class="muted">No reminders.</p>';
+    $('#acts').innerHTML = (d.activities || []).map((a) => `<div class="row"><span>${esc(a.text)}${a.heard ? ' <span class="muted">(overheard)</span>' : ''}</span><span>${clock(a.t)}</span></div>`).join('') || '<p class="muted">Nothing yet.</p>';
+    $('#routines').innerHTML = d.routines.map((r) => `<div class="row"><span>${esc(r.name)}</span><span>${r.done} of ${r.total}</span></div>`).join('') || '<p class="muted">No routine.</p>';
+    $('#notes').innerHTML = d.notes.titles.map((t) => `<div class="row">${esc(t)}</div>`).join('') || '<p class="muted">No notes yet today.</p>';
+    $('#repeats').innerHTML = d.repeats.map((r) => `<div class="row"><span>${esc(r.label)}</span><b>${r.count}×</b></div>`).join('') || '<p class="muted">Nothing repeated.</p>';
+    const heard = new Map((d.messages || []).map((m) => [m.t, m.heardAt]));
+    $('#msgs').innerHTML = data.messages.slice().reverse().map((m) => `<div class="row"><span>${clock(m.t)} · from ${esc(m.by)}</span><span class="${heard.get(m.t) ? 'ok' : m.delivered ? 'wait' : 'wait'}">${heard.get(m.t) ? 'Heard ' + clock(heard.get(m.t)) : m.delivered ? 'On the phone' : 'Sending…'}</span></div>`).join('');
+    $('#sent').innerHTML = data.reminders.length ? '<h2 style="margin-top:12px">Sent</h2>' + data.reminders.slice().reverse().map((r) => `<div class="row"><span>${esc(r.time)} · ${esc(r.text)}${r.daily ? ' (daily)' : ''}${r.withVoice ? ' 🎙' : ''}</span><span class="${r.delivered ? 'ok' : 'wait'}">${r.delivered ? 'Reached phone' : 'Waiting'}</span></div>`).join('') : '';
+  }
+
+  const post = (path, body) => fetch(`/api/${path}?code=${code}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+  $('#code-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const c = $('#code').value.trim();
+    if (!/^\d{6}$/.test(c)) { $('#login-msg').textContent = 'The code has 6 digits.'; return; }
+    code = c; localStorage.setItem('echo-family-code', c); $('#login-msg').textContent = '';
+    refresh();
+  });
+  $('#send-msg').addEventListener('click', async () => {
+    if (!msgRec.blob) return;
+    $('#send-msg').disabled = true;
+    const res = await post('messages', { by: $('#m-by').value, audio: await msgRec.base64(), mime: msgRec.mime });
+    $('#msg-status').textContent = res.ok ? 'Sent. It plays on the phone shortly.' : (await res.json()).error || 'Could not send.';
+    if (res.ok) msgRec.reset(); else $('#send-msg').disabled = false;
+    refresh();
+  });
+  $('#rem-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = { text: $('#r-text').value, time: $('#r-time').value, daily: $('#r-daily').checked, by: $('#r-by').value };
+    if (remRec.blob) Object.assign(body, { audio: await remRec.base64(), mime: remRec.mime });
+    const res = await post('reminders', body);
+    $('#rem-status').textContent = res.ok ? 'Sent. It will appear on the phone shortly.' : (await res.json()).error || 'Could not send.';
+    if (res.ok) { $('#r-text').value = ''; remRec.reset(); refresh(); }
+  });
+  $('#logout').addEventListener('click', () => { localStorage.removeItem('echo-family-code'); code = ''; $('#view').hidden = true; $('#login').hidden = false; });
+  refresh();
+  setInterval(refresh, 5000);
+</script>
+</body>
+</html>

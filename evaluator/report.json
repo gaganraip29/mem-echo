@@ -1,0 +1,361 @@
+{
+  "score": 100,
+  "checks": [
+    {
+      "section": "Completeness",
+      "name": "Required files and the pitch deck PDF exist",
+      "points": 10,
+      "max": 10,
+      "detail": "missing: none"
+    },
+    {
+      "section": "Build and start",
+      "name": "Starts with no keys or extra steps (local node server)",
+      "points": 10,
+      "max": 10,
+      "detail": ""
+    },
+    {
+      "section": "Build and start",
+      "name": "App page and family page are served",
+      "points": 5,
+      "max": 5,
+      "detail": ""
+    },
+    {
+      "section": "No secrets",
+      "name": "No keys in the repo and none required to run",
+      "points": 5,
+      "max": 5,
+      "detail": ""
+    },
+    {
+      "section": "Own code",
+      "name": "At least 300 lines of original code",
+      "points": 5,
+      "max": 5,
+      "detail": "4349 non-blank, non-comment lines across 17 files"
+    },
+    {
+      "section": "Tests",
+      "name": "The project test suite passes",
+      "points": 10,
+      "max": 10,
+      "detail": "127 tests passed"
+    },
+    {
+      "section": "Scenarios",
+      "name": "Voice scenarios pass (54 cases)",
+      "points": 25,
+      "max": 25,
+      "detail": "54/54"
+    },
+    {
+      "section": "Voice-first coverage",
+      "name": "Scenarios cover the cases real users hit",
+      "points": 10,
+      "max": 10,
+      "detail": "covered: 12/12; missing: none"
+    },
+    {
+      "section": "Live API",
+      "name": "Family link works against the running app (unknown code refused, reminder delivered once, bad input refused)",
+      "points": 5,
+      "max": 5,
+      "detail": ""
+    },
+    {
+      "section": "Speech model",
+      "name": "Echo's own speech model understands spoken requests end to end (11 clips through the live API)",
+      "points": 10,
+      "max": 10,
+      "detail": "Parakeet-TDT 0.6B v2 (int8): 0.7% word error, 11/11 intents"
+    },
+    {
+      "section": "Pitch deck",
+      "name": "Deck is readable text and has every required section",
+      "points": 10,
+      "max": 10,
+      "detail": "14 pages, 2737 words; missing: none"
+    },
+    {
+      "section": "Deck vs code",
+      "name": "Every claim in the deck is backed by the code, and nothing planned is shown as built",
+      "points": 15,
+      "max": 15,
+      "detail": "18/18 implemented claims have evidence; not in deck: none; planned shown as built: none; test count in deck 127 vs 127"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "S01",
+      "ok": true,
+      "got": "set_reminder"
+    },
+    {
+      "id": "S02",
+      "ok": true,
+      "got": "unknown"
+    },
+    {
+      "id": "S03",
+      "ok": true,
+      "got": "set_reminder"
+    },
+    {
+      "id": "S04",
+      "ok": true,
+      "got": "find_item"
+    },
+    {
+      "id": "S05",
+      "ok": true,
+      "got": "find_item"
+    },
+    {
+      "id": "S06",
+      "ok": true,
+      "got": "save_item"
+    },
+    {
+      "id": "S07",
+      "ok": true,
+      "got": "save_item"
+    },
+    {
+      "id": "S08",
+      "ok": true,
+      "got": "ask_note"
+    },
+    {
+      "id": "S09",
+      "ok": true,
+      "got": "ask_note"
+    },
+    {
+      "id": "S10",
+      "ok": true,
+      "got": "ask_note"
+    },
+    {
+      "id": "S11",
+      "ok": true,
+      "got": "cancel"
+    },
+    {
+      "id": "S12",
+      "ok": true,
+      "got": "cancel"
+    },
+    {
+      "id": "S13",
+      "ok": true,
+      "got": "ack"
+    },
+    {
+      "id": "S14",
+      "ok": true,
+      "got": "about"
+    },
+    {
+      "id": "S15",
+      "ok": true,
+      "got": "did_take"
+    },
+    {
+      "id": "S16",
+      "ok": true,
+      "got": "did_take"
+    },
+    {
+      "id": "S17",
+      "ok": true,
+      "got": "took_it"
+    },
+    {
+      "id": "S18",
+      "ok": true,
+      "got": "took_it"
+    },
+    {
+      "id": "S19",
+      "ok": true,
+      "got": "what_day"
+    },
+    {
+      "id": "S20",
+      "ok": true,
+      "got": "what_day"
+    },
+    {
+      "id": "S21",
+      "ok": true,
+      "got": "where_am_i"
+    },
+    {
+      "id": "S22",
+      "ok": true,
+      "got": "lost"
+    },
+    {
+      "id": "S23",
+      "ok": true,
+      "got": "lost"
+    },
+    {
+      "id": "S24",
+      "ok": true,
+      "got": "lost"
+    },
+    {
+      "id": "S25",
+      "ok": true,
+      "got": "routine"
+    },
+    {
+      "id": "S26",
+      "ok": true,
+      "got": "todos"
+    },
+    {
+      "id": "S27",
+      "ok": true,
+      "got": "today"
+    },
+    {
+      "id": "S28",
+      "ok": true,
+      "got": "today"
+    },
+    {
+      "id": "S29",
+      "ok": true,
+      "got": "record_start"
+    },
+    {
+      "id": "S30",
+      "ok": true,
+      "got": "record_stop"
+    },
+    {
+      "id": "S31",
+      "ok": true,
+      "got": "who_is"
+    },
+    {
+      "id": "S32",
+      "ok": true,
+      "got": "unknown"
+    },
+    {
+      "id": "A01",
+      "ok": true,
+      "got": "The electrician Ramesh number is 98450 12345"
+    },
+    {
+      "id": "A02",
+      "ok": true,
+      "got": "The electrician Ramesh number is 98450 12345"
+    },
+    {
+      "id": "A03",
+      "ok": true,
+      "got": "Doctor said the knee is much better now"
+    },
+    {
+      "id": "A04",
+      "ok": true,
+      "got": "none"
+    },
+    {
+      "id": "A05",
+      "ok": true,
+      "got": "missing"
+    },
+    {
+      "id": "D01",
+      "ok": true,
+      "got": "bp:unrecorded"
+    },
+    {
+      "id": "D02",
+      "ok": true,
+      "got": "sugar:upcoming"
+    },
+    {
+      "id": "D03",
+      "ok": true,
+      "got": "bp:unrecorded,sugar:unrecorded"
+    },
+    {
+      "id": "D04",
+      "ok": true,
+      "got": "bp:taken"
+    },
+    {
+      "id": "S33",
+      "ok": true,
+      "got": "find_item"
+    },
+    {
+      "id": "S34",
+      "ok": true,
+      "got": "find_item"
+    },
+    {
+      "id": "S35",
+      "ok": true,
+      "got": "unknown"
+    },
+    {
+      "id": "S36",
+      "ok": true,
+      "got": "did_take"
+    },
+    {
+      "id": "S37",
+      "ok": true,
+      "got": "took_it"
+    },
+    {
+      "id": "S38",
+      "ok": true,
+      "got": "took_it"
+    },
+    {
+      "id": "S39",
+      "ok": true,
+      "got": "messages"
+    },
+    {
+      "id": "S40",
+      "ok": true,
+      "got": "unknown"
+    },
+    {
+      "id": "S41",
+      "ok": true,
+      "got": "today"
+    },
+    {
+      "id": "C01",
+      "ok": true,
+      "got": "true"
+    },
+    {
+      "id": "C02",
+      "ok": true,
+      "got": "false"
+    },
+    {
+      "id": "C03",
+      "ok": true,
+      "got": "false"
+    },
+    {
+      "id": "D05",
+      "ok": true,
+      "got": "bp:unrecorded"
+    }
+  ]
+}

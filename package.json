@@ -1,0 +1,15 @@
+{
+  "name": "echo-yaad",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Echo Yaad - record first, remember later: a voice memory assistant that turns conversations and voice notes into summaries, to-dos and reminders.",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/understand.test.mjs && node tests/notes.test.mjs && node tests/pod.test.mjs && node tests/lookup.test.mjs && node tests/care.test.mjs && node tests/relay.test.mjs && node tests/speech.test.mjs",
+    "start": "node tools/serve.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "sherpa-onnx-node": "2.0.3"
+  }
+}

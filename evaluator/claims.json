@@ -1,0 +1,313 @@
+{
+ "_note": "Single source of truth for what the pitch deck may claim. The deck is generated from this file, and evaluate.mjs checks every IMPLEMENTED item against the code and tests, and that no PLANNED item is presented as built.",
+ "features": [
+  {
+   "id": "echo_speech_model",
+   "status": "IMPLEMENTED",
+   "title": "Own speech model: Parakeet + Silero VAD, the same models as our Android app",
+   "evidence": [
+    {
+     "file": "server/asr.mjs",
+     "regex": "nemo_transducer"
+    },
+    {
+     "file": "server/asr.mjs",
+     "regex": "silero_vad"
+    },
+    {
+     "file": "tests/speech.test.mjs",
+     "regex": "average word error"
+    }
+   ]
+  },
+  {
+   "id": "all_day_notes",
+   "status": "IMPLEMENTED",
+   "title": "Listens all day and splits it into separate notes",
+   "evidence": [
+    {
+     "file": "src/app.js",
+     "regex": "async function startCapture"
+    },
+    {
+     "file": "src/app.js",
+     "regex": "splitSeconds"
+    }
+   ]
+  },
+  {
+   "id": "note_summary",
+   "status": "IMPLEMENTED",
+   "title": "Each note gets a title, summary, to-dos and people",
+   "evidence": [
+    {
+     "file": "src/notes.js",
+     "regex": "export function buildNote"
+    },
+    {
+     "file": "tests/notes.test.mjs",
+     "regex": "buildNote"
+    }
+   ]
+  },
+  {
+   "id": "quick_reminders",
+   "status": "IMPLEMENTED",
+   "title": "Say it once: note plus reminder at the right time",
+   "evidence": [
+    {
+     "file": "src/understand.js",
+     "regex": "export function extractReminder"
+    },
+    {
+     "file": "src/app.js",
+     "regex": "async function quickNote"
+    }
+   ]
+  },
+  {
+   "id": "precise_answers",
+   "status": "IMPLEMENTED",
+   "title": "Answers with the one sentence asked for, even if a name is misheard",
+   "evidence": [
+    {
+     "file": "src/notes.js",
+     "regex": "export function bestAnswer"
+    },
+    {
+     "file": "tests/lookup.test.mjs",
+     "regex": "rameshh"
+    }
+   ]
+  },
+  {
+   "id": "where_kept",
+   "status": "IMPLEMENTED",
+   "title": "Remembers where things were kept, with read-back confirmation",
+   "evidence": [
+    {
+     "file": "src/understand.js",
+     "regex": "export function extractSave"
+    },
+    {
+     "file": "src/app.js",
+     "regex": "type: 'confirm'"
+    }
+   ]
+  },
+  {
+   "id": "did_i_take_it",
+   "status": "IMPLEMENTED",
+   "title": "\"Did I take it?\" answered from a log, never a guess; overheard words never silence a reminder",
+   "evidence": [
+    {
+     "file": "src/care.js",
+     "regex": "export function doseStatus"
+    },
+    {
+     "file": "tests/care.test.mjs",
+     "regex": "only a hint"
+    }
+   ]
+  },
+  {
+   "id": "activity_log",
+   "status": "IMPLEMENTED",
+   "title": "Activity log: \"I had lunch\" now, \"Did I eat lunch?\" later, in English or Hindi",
+   "evidence": [
+    {
+     "file": "src/care.js",
+     "regex": "export function findActivity"
+    },
+    {
+     "file": "tests/care.test.mjs",
+     "regex": "khana khaya"
+    }
+   ]
+  },
+  {
+   "id": "orientation",
+   "status": "IMPLEMENTED",
+   "title": "Always-visible day, date and time of day; \"Where am I?\"",
+   "evidence": [
+    {
+     "file": "src/app.js",
+     "regex": "function renderOrient"
+    },
+    {
+     "file": "src/app.js",
+     "regex": "handleWhatDay"
+    }
+   ]
+  },
+  {
+   "id": "calm_repeats",
+   "status": "IMPLEMENTED",
+   "title": "Repeated questions answered as if new (never \"you already asked\"), counted for family",
+   "evidence": [
+    {
+     "file": "src/care.js",
+     "regex": "export function bumpRepeat"
+    },
+    {
+     "file": "src/app.js",
+     "regex": "ui.reassure"
+    }
+   ]
+  },
+  {
+   "id": "routine",
+   "status": "IMPLEMENTED",
+   "title": "Morning and evening routine with spoken prompts and big tick boxes",
+   "evidence": [
+    {
+     "file": "src/care.js",
+     "regex": "export function currentRoutine"
+    },
+    {
+     "file": "src/app.js",
+     "regex": "async function checkRoutines"
+    }
+   ]
+  },
+  {
+   "id": "lost_button",
+   "status": "IMPLEMENTED",
+   "title": "\"I'm lost\" button: speaks the home address, alerts family",
+   "evidence": [
+    {
+     "file": "src/app.js",
+     "regex": "async function showLost"
+    },
+    {
+     "file": "server/server.mjs",
+     "regex": "/api/alert"
+    }
+   ]
+  },
+  {
+   "id": "family_digest",
+   "status": "IMPLEMENTED",
+   "title": "Family page with a daily digest (topics and statuses, never transcripts)",
+   "evidence": [
+    {
+     "file": "src/care.js",
+     "regex": "export function buildFamilyDigest"
+    },
+    {
+     "file": "family.html",
+     "regex": "Asked several times"
+    }
+   ]
+  },
+  {
+   "id": "family_reminders",
+   "status": "IMPLEMENTED",
+   "title": "Family adds reminders from their own phone",
+   "evidence": [
+    {
+     "file": "server/server.mjs",
+     "regex": "/api/reminders"
+    },
+    {
+     "file": "tests/relay.test.mjs",
+     "regex": "reaches the phone exactly once"
+    }
+   ]
+  },
+  {
+   "id": "family_voice",
+   "status": "IMPLEMENTED",
+   "title": "Family voice messages, and reminders in a family member's own voice",
+   "evidence": [
+    {
+     "file": "server/server.mjs",
+     "regex": "/api/messages"
+    },
+    {
+     "file": "src/app.js",
+     "regex": "async function playMessage"
+    },
+    {
+     "file": "tests/relay.test.mjs",
+     "regex": "voice message is delivered once"
+    }
+   ]
+  },
+  {
+   "id": "hindi",
+   "status": "IMPLEMENTED",
+   "title": "English, Hindi and Hinglish (voice and screen)",
+   "evidence": [
+    {
+     "file": "src/understand.js",
+     "regex": "HINGLISH"
+    },
+    {
+     "file": "src/i18n.js",
+     "regex": "लाना है|याद दिलाना"
+    }
+   ]
+  },
+  {
+   "id": "pod_ble",
+   "status": "IMPLEMENTED",
+   "title": "Optional Echo Pod: Bluetooth scan, button and microphone",
+   "evidence": [
+    {
+     "file": "src/pod.js",
+     "regex": "export class EchoPod"
+    },
+    {
+     "file": "tests/pod.test.mjs",
+     "regex": "ADPCM"
+    }
+   ]
+  },
+  {
+   "id": "docker_no_keys",
+   "status": "IMPLEMENTED",
+   "title": "docker compose up starts everything, no keys or accounts",
+   "evidence": [
+    {
+     "file": "docker-compose.yml",
+     "regex": "echo-yaad"
+    },
+    {
+     "file": "Dockerfile",
+     "regex": "HEALTHCHECK"
+    }
+   ]
+  },
+  {
+   "id": "android_offline",
+   "status": "PLANNED",
+   "title": "Android app with speech recognition fully on the phone (Echo Notes, separate project)"
+  },
+  {
+   "id": "pod_firmware",
+   "status": "PLANNED",
+   "title": "Echo Pod firmware and hardware (about 700 rupees of parts)"
+  },
+  {
+   "id": "push_alerts",
+   "status": "PLANNED",
+   "title": "Push notifications and SMS to family"
+  },
+  {
+   "id": "geofence",
+   "status": "PLANNED",
+   "title": "Automatic wandering alert from a home boundary"
+  },
+  {
+   "id": "pilot_study",
+   "status": "PLANNED",
+   "title": "Pilot with caregivers and a clinician to measure real benefit"
+  },
+  {
+   "id": "web_on_device_speech",
+   "status": "PLANNED",
+   "title": "Speech recognition on the phone itself in the browser (Chrome 139+ processLocally) and Hindi speech in our own model"
+  }
+ ]
+}

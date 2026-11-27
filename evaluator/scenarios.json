@@ -1,0 +1,607 @@
+{
+ "_note": "Scenario pack for the automated evaluator. Types: intent (say -> expected intent and fields), notnote (must be understood, never saved as a plain note), answer (best sentence from fixture notes), dose (status of a reminder at a given hour). Tags drive the voice-first coverage score.",
+ "notes": [
+  {
+   "t": 2,
+   "title": "Ramesh chat",
+   "kind": "conversation",
+   "segments": [
+    "Ramesh called, the fan is fixed and the bill is 450 rupees",
+    "He will come back on Monday morning"
+   ]
+  },
+  {
+   "t": 1,
+   "title": "Electrician",
+   "kind": "quick",
+   "segments": [
+    "The electrician Ramesh number is 98450 12345"
+   ]
+  },
+  {
+   "t": 3,
+   "title": "Doctor visit",
+   "kind": "conversation",
+   "segments": [
+    "Doctor said the knee is much better now",
+    "Come back for a check up on 15 December"
+   ]
+  }
+ ],
+ "medicines": [
+  {
+   "id": "bp",
+   "name": "Take your BP tablet",
+   "time": "09:00"
+  },
+  {
+   "id": "sugar",
+   "name": "Take sugar tablet",
+   "time": "21:00"
+  },
+  {
+   "id": "tulsi",
+   "name": "Water the tulsi plant",
+   "time": "18:00"
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "S01",
+   "type": "intent",
+   "tags": [
+    "english",
+    "reminder"
+   ],
+   "say": "Remind me to call Meena at 7 pm",
+   "intent": "set_reminder"
+  },
+  {
+   "id": "S02",
+   "type": "intent",
+   "tags": [
+    "english",
+    "reminder"
+   ],
+   "say": "I need to pay the electricity bill tomorrow at 11 am",
+   "intent": "unknown",
+   "note": "plain statement: becomes a note with a to-do and a reminder"
+  },
+  {
+   "id": "S03",
+   "type": "intent",
+   "tags": [
+    "hinglish",
+    "reminder"
+   ],
+   "say": "Mujhe shaam 7 baje Meena ko phone karna yaad dilana",
+   "intent": "set_reminder"
+  },
+  {
+   "id": "S04",
+   "type": "intent",
+   "tags": [
+    "hindi"
+   ],
+   "say": "मेरा चश्मा कहां है",
+   "intent": "find_item"
+  },
+  {
+   "id": "S05",
+   "type": "intent",
+   "tags": [
+    "hinglish"
+   ],
+   "say": "mera chashma kahan hai",
+   "intent": "find_item"
+  },
+  {
+   "id": "S06",
+   "type": "intent",
+   "tags": [
+    "english",
+    "item"
+   ],
+   "say": "I kept my spectacles in the top drawer",
+   "intent": "save_item"
+  },
+  {
+   "id": "S07",
+   "type": "intent",
+   "tags": [
+    "english",
+    "item",
+    "noisy"
+   ],
+   "say": "spectacles are in the drawyer",
+   "intent": "save_item"
+  },
+  {
+   "id": "S08",
+   "type": "intent",
+   "tags": [
+    "english",
+    "lookup"
+   ],
+   "say": "Tell me Ramesh number",
+   "intent": "ask_note"
+  },
+  {
+   "id": "S09",
+   "type": "intent",
+   "tags": [
+    "english",
+    "lookup",
+    "noisy"
+   ],
+   "say": "rameshh number",
+   "intent": "ask_note"
+  },
+  {
+   "id": "S10",
+   "type": "intent",
+   "tags": [
+    "hinglish",
+    "lookup"
+   ],
+   "say": "Ramesh ka number batao",
+   "intent": "ask_note"
+  },
+  {
+   "id": "S11",
+   "type": "notnote",
+   "tags": [
+    "correction",
+    "confirmation"
+   ],
+   "say": "not correct cancel",
+   "intent": "cancel"
+  },
+  {
+   "id": "S12",
+   "type": "notnote",
+   "tags": [
+    "correction",
+    "hinglish"
+   ],
+   "say": "galat hai",
+   "intent": "cancel"
+  },
+  {
+   "id": "S13",
+   "type": "notnote",
+   "tags": [
+    "filler"
+   ],
+   "say": "okay",
+   "intent": "ack"
+  },
+  {
+   "id": "S14",
+   "type": "notnote",
+   "tags": [
+    "question"
+   ],
+   "say": "which AI model are you",
+   "intent": "about"
+  },
+  {
+   "id": "S15",
+   "type": "intent",
+   "tags": [
+    "care",
+    "english"
+   ],
+   "say": "Did I take my tablet",
+   "intent": "did_take"
+  },
+  {
+   "id": "S16",
+   "type": "intent",
+   "tags": [
+    "care",
+    "hinglish"
+   ],
+   "say": "kya maine dawai li",
+   "intent": "did_take"
+  },
+  {
+   "id": "S17",
+   "type": "intent",
+   "tags": [
+    "care",
+    "english"
+   ],
+   "say": "I took my BP tablet",
+   "intent": "took_it"
+  },
+  {
+   "id": "S18",
+   "type": "intent",
+   "tags": [
+    "care",
+    "hinglish"
+   ],
+   "say": "maine goli le li",
+   "intent": "took_it"
+  },
+  {
+   "id": "S19",
+   "type": "intent",
+   "tags": [
+    "care",
+    "orientation"
+   ],
+   "say": "what day is it",
+   "intent": "what_day"
+  },
+  {
+   "id": "S20",
+   "type": "intent",
+   "tags": [
+    "care",
+    "orientation",
+    "hinglish"
+   ],
+   "say": "aaj kaun sa din hai",
+   "intent": "what_day"
+  },
+  {
+   "id": "S21",
+   "type": "intent",
+   "tags": [
+    "care",
+    "orientation"
+   ],
+   "say": "where am I",
+   "intent": "where_am_i"
+  },
+  {
+   "id": "S22",
+   "type": "intent",
+   "tags": [
+    "care",
+    "safety"
+   ],
+   "say": "I am lost",
+   "intent": "lost"
+  },
+  {
+   "id": "S23",
+   "type": "intent",
+   "tags": [
+    "care",
+    "safety"
+   ],
+   "say": "help me",
+   "intent": "lost"
+  },
+  {
+   "id": "S24",
+   "type": "intent",
+   "tags": [
+    "care",
+    "safety",
+    "hinglish"
+   ],
+   "say": "mujhe ghar jana hai",
+   "intent": "lost"
+  },
+  {
+   "id": "S25",
+   "type": "intent",
+   "tags": [
+    "care",
+    "routine"
+   ],
+   "say": "what is my routine",
+   "intent": "routine"
+  },
+  {
+   "id": "S26",
+   "type": "intent",
+   "tags": [
+    "english",
+    "todo"
+   ],
+   "say": "what do I need to do",
+   "intent": "todos"
+  },
+  {
+   "id": "S27",
+   "type": "intent",
+   "tags": [
+    "english",
+    "day"
+   ],
+   "say": "summarize my day",
+   "intent": "today"
+  },
+  {
+   "id": "S28",
+   "type": "intent",
+   "tags": [
+    "hinglish",
+    "day"
+   ],
+   "say": "aaj kya hua",
+   "intent": "today"
+  },
+  {
+   "id": "S29",
+   "type": "intent",
+   "tags": [
+    "english",
+    "capture"
+   ],
+   "say": "start listening",
+   "intent": "record_start"
+  },
+  {
+   "id": "S30",
+   "type": "intent",
+   "tags": [
+    "english",
+    "capture"
+   ],
+   "say": "stop listening",
+   "intent": "record_stop"
+  },
+  {
+   "id": "S31",
+   "type": "intent",
+   "tags": [
+    "english",
+    "person"
+   ],
+   "say": "Who is Meena",
+   "intent": "who_is"
+  },
+  {
+   "id": "S32",
+   "type": "notnote",
+   "tags": [
+    "safety"
+   ],
+   "say": "I need to cancel the milk tomorrow",
+   "not": "cancel",
+   "note": "a sentence containing the word cancel is still a to-do"
+  },
+  {
+   "id": "A01",
+   "type": "answer",
+   "tags": [
+    "lookup"
+   ],
+   "topic": "ramesh number",
+   "mustContain": "98450",
+   "mustNotContain": "bill"
+  },
+  {
+   "id": "A02",
+   "type": "answer",
+   "tags": [
+    "lookup",
+    "noisy"
+   ],
+   "topic": "rameshh number",
+   "mustContain": "98450",
+   "mustNotContain": "fan"
+  },
+  {
+   "id": "A03",
+   "type": "answer",
+   "tags": [
+    "lookup"
+   ],
+   "topic": "what did the doctor say",
+   "mustContain": "knee"
+  },
+  {
+   "id": "A04",
+   "type": "answer",
+   "tags": [
+    "lookup",
+    "ambiguity"
+   ],
+   "topic": "passport",
+   "expectNone": true
+  },
+  {
+   "id": "A05",
+   "type": "answer",
+   "tags": [
+    "lookup",
+    "ambiguity"
+   ],
+   "topic": "doctor number",
+   "expectMissing": true
+  },
+  {
+   "id": "D01",
+   "type": "dose",
+   "tags": [
+    "care",
+    "safety"
+   ],
+   "topic": "my BP tablet",
+   "hour": 11,
+   "state": "unrecorded",
+   "note": "no record: must never claim it was not taken"
+  },
+  {
+   "id": "D02",
+   "type": "dose",
+   "tags": [
+    "care"
+   ],
+   "topic": "sugar tablet",
+   "hour": 11,
+   "state": "upcoming"
+  },
+  {
+   "id": "D03",
+   "type": "dose",
+   "tags": [
+    "care",
+    "safety"
+   ],
+   "topic": "my tablet",
+   "hour": 22,
+   "ids": [
+    "bp",
+    "sugar"
+   ],
+   "note": "must not include the plant reminder"
+  },
+  {
+   "id": "D04",
+   "type": "dose",
+   "tags": [
+    "care"
+   ],
+   "topic": "bp tablet",
+   "hour": 12,
+   "afterTold": true,
+   "state": "taken"
+  },
+  {
+   "id": "S33",
+   "type": "intent",
+   "tags": [
+    "hinglish",
+    "item",
+    "safety"
+   ],
+   "say": "mera chashma kho gaya",
+   "intent": "find_item",
+   "note": "a lost THING is a search, not the I'm-lost screen"
+  },
+  {
+   "id": "S34",
+   "type": "intent",
+   "tags": [
+    "english",
+    "item"
+   ],
+   "say": "help me find my glasses",
+   "intent": "find_item"
+  },
+  {
+   "id": "S35",
+   "type": "notnote",
+   "tags": [
+    "ambiguity"
+   ],
+   "say": "what time is the doctor coming",
+   "not": "what_day"
+  },
+  {
+   "id": "S36",
+   "type": "intent",
+   "tags": [
+    "care",
+    "english"
+   ],
+   "say": "did I eat lunch",
+   "intent": "did_take"
+  },
+  {
+   "id": "S37",
+   "type": "intent",
+   "tags": [
+    "care",
+    "english"
+   ],
+   "say": "I had lunch",
+   "intent": "took_it"
+  },
+  {
+   "id": "S38",
+   "type": "intent",
+   "tags": [
+    "care",
+    "hinglish"
+   ],
+   "say": "maine khana kha liya",
+   "intent": "took_it"
+  },
+  {
+   "id": "S39",
+   "type": "intent",
+   "tags": [
+    "care",
+    "english"
+   ],
+   "say": "play my messages",
+   "intent": "messages"
+  },
+  {
+   "id": "S40",
+   "type": "notnote",
+   "tags": [
+    "safety",
+    "correction"
+   ],
+   "say": "I had to pay the bill",
+   "not": "took_it",
+   "note": "an obligation is not something done"
+  },
+  {
+   "id": "S41",
+   "type": "intent",
+   "tags": [
+    "english",
+    "day"
+   ],
+   "say": "tell me about my day",
+   "intent": "today"
+  },
+  {
+   "id": "C01",
+   "type": "activity",
+   "tags": [
+    "care",
+    "hinglish"
+   ],
+   "done": "I had lunch",
+   "ask": "kya maine khana khaya",
+   "expect": true
+  },
+  {
+   "id": "C02",
+   "type": "activity",
+   "tags": [
+    "care",
+    "safety"
+   ],
+   "done": "I had lunch",
+   "ask": "did I eat breakfast",
+   "expect": false
+  },
+  {
+   "id": "C03",
+   "type": "activity",
+   "tags": [
+    "care",
+    "safety"
+   ],
+   "done": "I called Meena",
+   "ask": "did I call Priya",
+   "expect": false
+  },
+  {
+   "id": "D05",
+   "type": "dose",
+   "tags": [
+    "care",
+    "safety"
+   ],
+   "topic": "took my bp tablet",
+   "hour": 11,
+   "overheard": true,
+   "state": "unrecorded",
+   "note": "overheard words never mark a tablet taken"
+  }
+ ]
+}
