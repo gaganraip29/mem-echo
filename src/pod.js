@@ -209,7 +209,7 @@ export class EchoPod {
   handleStatus(bytes) {
     if (!bytes.length) return;
     const flags = bytes.length > 1 ? bytes[1] : 0;
-    this.setState({ battery: bytes[0], charging: !!(flags & 2) });
+    this.setState({ battery: bytes[0] <= 100 ? bytes[0] : null, charging: !!(flags & 2) }); // 255 = no battery sensor
     const down = !!(flags & 1);
     if (down !== this.buttonDown) {
       this.buttonDown = down;

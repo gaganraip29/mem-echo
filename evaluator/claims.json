@@ -280,6 +280,21 @@
    ]
   },
   {
+   "id": "pod_firmware_esp32",
+   "status": "IMPLEMENTED",
+   "title": "ESP32 pod firmware: Bluetooth microphone, button and LED; its audio packets are tested against the app",
+   "evidence": [
+    {
+     "file": "firmware/echo_pod_esp32/echo_pod_esp32.ino",
+     "regex": "e5c0a001-6f2b-4a8c-9d4e-0c1a2b3c4d5e"
+    },
+    {
+     "file": "tests/firmware.test.mjs",
+     "regex": "pod packets -> app decoder -> speech model"
+    }
+   ]
+  },
+  {
    "id": "docker_no_keys",
    "status": "IMPLEMENTED",
    "title": "docker compose up starts everything, no keys or accounts",
@@ -302,7 +317,7 @@
   {
    "id": "pod_firmware",
    "status": "PLANNED",
-   "title": "Echo Pod firmware, first printed pods and battery tests"
+   "title": "First printed and flashed pods, battery tests, and a low-power nRF52 version for all-day wear"
   },
   {
    "id": "push_alerts",

@@ -132,6 +132,9 @@ module clip() {
   }
   // grip bump at the free end
   translate([-L / 2 - 3, 0, 1.4]) rotate([90, 0, 0]) cylinder(h = 5, d = 1.6, center = true);
+  // Break-off tab: a 0.4 mm wall joining the leaf to the cradle near the free end, so the leaf prints
+  // as a bridge (printed upside down). Snap it off with pliers after printing to free the spring.
+  translate([-L / 2 - 1.1, -2.2, 1.39]) cube([0.4, 4.4, 2.6 - 1.39 + 0.01]);
 }
 
 if (part == "body") body();

@@ -1,6 +1,7 @@
 // Run: node tests/pod.test.mjs — Echo Pod audio packets (same protocol as the Android app)
 import assert from 'node:assert/strict';
 import { ImaAdpcm, decodeAudioPacket } from '../src/pod.js';
+import { EchoPod } from '../src/pod.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -37,5 +38,17 @@ test('sequence wraps at 65535', () => {
 });
 
 test('unknown codec ignored', () => assert.equal(decodeAudioPacket(new Uint8Array([0, 0, 9, 1, 2]), new ImaAdpcm(), -1), null));
+
+test('STATUS: battery 255 means unknown, bit0 is the button', () => {
+  const pod = new EchoPod();
+  const presses = [];
+  pod.onButton = (d) => presses.push(d);
+  pod.handleStatus(Uint8Array.of(255, 1));
+  assert.equal(pod.state.battery, null);
+  pod.handleStatus(Uint8Array.of(80, 2));
+  assert.equal(pod.state.battery, 80);
+  assert.equal(pod.state.charging, true);
+  assert.deepEqual(presses, ['down', 'up']);
+});
 
 console.log(`${passed} pod tests passed${process.exitCode ? ', some FAILED' : ''}`);

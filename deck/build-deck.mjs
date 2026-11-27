@@ -96,8 +96,8 @@ slide('Echo Pod: the phone can stay in your pocket', `<div class="pod">
   <div class="podtext">${li([
     '<b>Why:</b> people with memory loss forget to take out, unlock and hold a phone. The pod is worn all day; one press starts listening, a hold asks a question, a press confirms a reminder.',
     '<b>Design:</b> curved diamond, 20 × 15 × 9 mm, one button and one LED; snaps into a pendant, a wrist-strap holder or a clip. Printable files in hardware/3d/mini.',
-    '<b>App side, done:</b> Bluetooth LE protocol, scan, auto-reconnect, audio decoding (tested), button and battery events, in src/pod.js.',
-    '<b>Honest status:</b> enclosure designs and a parts list (about ₹700 of parts) exist; nothing is printed yet and the firmware is not written yet. A larger prototype case fits the parts we have today.',
+    '<b>Built:</b> app side (Bluetooth LE, auto-reconnect, audio decoding, button events) and <b>ESP32 firmware</b> (INMP441 microphone, 4:1 compressed audio, button, LED). In automated tests the app decodes the firmware audio packets and they still transcribe correctly.',
+    '<b>Honest status:</b> print-ready files and a parts list (about ₹700) exist; no pod is printed or flashed yet. A larger prototype case fits a XIAO ESP32-S3 today. An ESP32 lasts about an hour on 150 mAh, so all-day wear needs the planned low-power nRF52 version.',
   ])}</div>
 </div>`, 'dense');
 

@@ -4,9 +4,28 @@ Echo Pod is the optional clip-on microphone with one button and one LED. With th
 does not have to keep the phone in hand or switched on in front of them: it streams audio to the phone
 over Bluetooth LE, and the phone (or the Echo server) does all the speech recognition.
 
-**Status (honest):** enclosure designs and a parts list exist. **No pod has been printed or assembled
-yet, and the firmware is not written yet.** The app side is built and tested: `src/pod.js` implements the
-Bluetooth protocol below, with unit tests for its audio decoding in `tests/pod.test.mjs`.
+**Status (honest):** enclosure designs, print files, a parts list and **ESP32 firmware**
+([`firmware/`](../firmware/README.md)) exist. The firmware's audio packets are tested on a PC against the
+app's decoder. **No pod has been printed, assembled or flashed yet.** The app side is built and tested:
+`src/pod.js` implements the Bluetooth protocol below.
+
+## Print files (ready for Bambu Studio / any slicer)
+
+PETG or PLA, 0.4 mm nozzle, 0.12 mm layers for the small parts, 3 walls.
+
+| Part | File | On the bed | Supports |
+|---|---|---|---|
+| **Echo Pod Mini body** (20 × 15 × 9 mm shell) | `3d/mini/print/echo_pod_mini_body.stl` | Flat top face down (already rotated) | None |
+| Mini lid | `3d/mini/print/echo_pod_mini_lid.stl` | Flat side down | None |
+| Pendant | `3d/mini/print/echo_pod_mini_pendant.stl` | Floor down | None |
+| Wrist strap holder | `3d/mini/print/echo_pod_mini_strap.stl` | Rim down (already flipped) | **Build plate only** (fills the pod pocket) |
+| Clip | `3d/mini/print/echo_pod_mini_clip.stl` | Rim down (already flipped) | **Build plate only**. Then snap off the thin break-off tab near the leaf's free end with pliers to free the spring |
+| **Prototype pod (fits the electronics)** | `3d/stl/proto_body.stl`, `proto_lid.stl`, `proto_cap.stl` | Already oriented | See `3d/README.md` |
+| Prototype accessories | `3d/stl/clip.stl`, `pendant.stl`, `watch20.stl`, `band_proto.stl` … | Already oriented | See `3d/README.md` |
+
+**Which pod to print:** the **Mini** is the target look (empty shell; electronics need a custom board).
+To build a working pod now with an ESP32, print the **prototype** case: it is made for a 21 × 17.5 mm
+XIAO board, an INMP441 microphone and a 150 mAh cell, and the Seeed XIAO ESP32-S3 has that footprint.
 
 ## 1. Echo Pod Mini (production-size concept): `3d/echo_pod_mini.scad`
 

@@ -3,3 +3,5 @@ models/
 .DS_Store
 Thumbs.db
 .vercel
+firmware/test/*.exe
+firmware/test/pack_wav

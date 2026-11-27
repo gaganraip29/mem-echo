@@ -57,7 +57,7 @@ Open `/family.html` on your own phone and enter the code from the app's Family s
 - Only the phone can create a family code on the server; unknown codes get "not found" and guessing is rate-limited.
 
 ### Echo Pod (optional hardware, best way to use Echo)
-Worn as a pendant, on a wrist strap or clipped to a pocket, so the phone can stay in a pocket or bag. Enclosure designs (20 × 15 × 9 mm curved diamond, plus pendant, strap and clip), the larger prototype case and the parts list are in **[hardware/](hardware/README.md)**. Nothing is printed yet and the pod firmware is not written yet; the app side (protocol, decoding, button events) is built and tested.
+Worn as a pendant, on a wrist strap or clipped to a pocket, so the phone can stay in a pocket or bag. Enclosure designs (20 × 15 × 9 mm curved diamond, plus pendant, strap and clip), the larger prototype case and the parts list are in **[hardware/](hardware/README.md)**, with print-ready files. **ESP32 firmware** is in **[firmware/](firmware/README.md)** (DevKit or XIAO ESP32-S3 + INMP441); its audio packets are tested against the app's decoder. Nothing is printed or flashed yet.
 
 **Scan for Echo Pod** pairs the clip-on Bluetooth mic (Chrome). Short press = start or stop listening, hold = tell or ask, press while a reminder rings = Done. The app works fully without it.
 Protocol (same as the Android app): service `e5c0a000-6f2b-4a8c-9d4e-0c1a2b3c4d5e`; AUDIO notify `[seq u16][codec 0 = PCM16 16 kHz, 1 = IMA-ADPCM][payload]`; CONTROL write `0x01` start / `0x02` stop / `0x03` bookmark; STATUS notify `[battery %][flags: bit0 button held, bit1 charging]`.
