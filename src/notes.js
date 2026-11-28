@@ -59,6 +59,9 @@ export function reminderFrom(sentence) {
   if (!time) return null;
   const tomorrow = /(?:^|\s)(?:tomorrow|kal|कल)(?=\s|$)/.test(norm(sentence));
   let what = cleanTodo(sentence);
+  // "at eleven am": extractTime reads number words as digits, so do the same before cutting the time out
+  what = what.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?=\s+(?:am|pm|a m|p m|baje|o clock|in the)\b)/gi,
+    (w) => String(['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'].indexOf(w.toLowerCase()) + 1));
   const phrase = time.phrase;
   what = (' ' + what + ' ').replace(new RegExp('\\s' + phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s', 'i'), ' ');
   what = what.replace(DAY_WORDS, ' ').replace(/\s+(?:hai|hain|है|हैं)\s*$/i, '').replace(/\s+(?:at|on|by|ko|को|ka|ki|ke)\s*$/i, '').replace(/\s+/g, ' ').trim();

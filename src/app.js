@@ -59,6 +59,12 @@ function setReply({ text, card = null, actions = [], heard = null }) {
   $('#reply-actions').replaceChildren(...actions);
   $('#heard').textContent = heard ? `${t(L()).youSaid}: “${heard}”` : '';
   $('#reply').hidden = !(text || card || heard);
+  // On a phone the answer sits below the buttons: bring it into view so it can be read, not only heard.
+  const box = $('#reply');
+  if (!box.hidden && $('#home') && !$('#home').hidden) {
+    const r = box.getBoundingClientRect();
+    if (r.top > innerHeight * 0.6 || r.bottom < 0) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 async function reply(text, lang, opts = {}) {
@@ -164,6 +170,7 @@ async function onUtterance({ text, confidence, blob = null, error = null, typed 
   }
 
   const r = classify(text);
+  if (r.clean) text = r.clean; // "Hey Echo, …" is not part of the note
   ui.saveTries = r.intent === 'save_item' ? ui.saveTries : 0;
 
   // Asking the same thing again and again is normal with memory loss: answer kindly every time,
@@ -858,6 +865,7 @@ function knownNames() {
   for (const p of S.people) [p.name, ...(p.aliases || '').split(',')].forEach((x) => x && names.add(x.trim()));
   S.notes.slice(0, 50).forEach((n) => (n.people || []).forEach((x) => names.add(x)));
   if (S.caregiver && S.caregiver.name) names.add(S.caregiver.name);
+  names.add('Echo'); // the wake word, so "Hey Echo" is not heard as "Here you go"
   return [...names];
 }
 

@@ -95,8 +95,12 @@ export function detectLang(text) {
   if (DEVANAGARI.test(text)) return 'hi';
   const words = norm(text).split(' ');
   const hits = words.filter((w) => HINGLISH.includes(w)).length;
-  return hits >= 2 || (words.length <= 2 && hits >= 1) ? 'hi' : 'en';
+  // "Hey Ko, can you tell me the number" is English: "ko" and "me" alone must not outvote it.
+  const english = words.filter((w) => ENGLISH_COMMON.has(w)).length;
+  if (hits >= 2 && hits >= english) return 'hi';
+  return words.length <= 2 && hits >= 1 && !english ? 'hi' : 'en';
 }
+const ENGLISH_COMMON = new Set(['the', 'a', 'an', 'is', 'are', 'was', 'can', 'could', 'you', 'your', 'tell', 'what', 'where', 'when', 'who', 'did', 'do', 'does', 'have', 'has', 'my', 'i', 'to', 'at', 'in', 'on', 'of', 'and', 'please', 'number', 'today', 'tomorrow', 'need', 'take', 'took', 'this', 'that', 'it', 'for', 'with', 'about']);
 
 // ---------- yes / no ----------
 
@@ -123,8 +127,8 @@ const RECORD_STOP = ['stop listening', 'stop taking notes', 'sunna band', 'स�
 const NOTE_START = /^(?:please\s+)?(?:remember|note|yaad rakhna|yaad rakho|yaad rakhiye|याद रखना|याद रखो|याद रखिए)\s+(?:that\s+|ki\s+|कि\s+)?(.+)$/;
 const NOTE_END = /^(.+?)\s+(?:yaad rakhna|yaad rakho|yaad rakhiye|याद रखना|याद रखो|याद रखिए)$/;
 const ASK_NOTE = [
-  /^(?:please\s+)?(?:tell|show|give|read|get|find)\s+(?:me\s+)?(?:the\s+|my\s+)?(.+?\s+(?:number|phone|address|pata|no))$/,
-  /^(?:please\s+)?(?:tell|show|give|read)\s+me\s+(?:the\s+|my\s+)?(.+)$/,
+  /^(?:(?:can|could|would|will)\s+you\s+|please\s+)*(?:tell|show|give|read|get|find)\s+(?:me\s+)?(?:the\s+|my\s+)?(.+?\s+(?:number|phone|address|pata|no))$/,
+  /^(?:(?:can|could|would|will)\s+you\s+|please\s+)*(?:tell|show|give|read)\s+me\s+(?:the\s+|my\s+)?(.+)$/,
   /^(?:what is|whats|what s)\s+(?:the\s+|my\s+)?(.+?\s+(?:number|phone|address))$/,
   /^(.+?)\s+(?:ka|ki|ke|का|की|के)\s+(number|phone|address|pata|नंबर|पता)(?:\s+(?:kya hai|batao|bolo|bataiye|क्या है|बताओ))?$/,
   /^((?:[a-z]+\s+){1,2}(?:number|phone number|address))$/,
@@ -136,7 +140,7 @@ const ASK_NOTE = [
   /^(.+?)\s+(?:ke bare mein|ke baare mein|ke baare me|ke bare me|के बारे में)\s+(?:kya|क्या)/,
   /^(.+?)\s+(?:ne|ने)\s+(?:kya|क्या)\s+(?:kaha|bola|bataya|कहा|बोला|बताया)/,
 ];
-const TODO_ASK = ['what do i need to do', 'what do i have to do', 'what should i do', 'my to do', 'to do list', 'todo list', 'my todo', 'my tasks', 'what are my tasks', 'what is pending', 'aaj kya karna hai', 'kya kya karna hai', 'mujhe kya karna hai', 'kya karna hai', 'आज क्या करना है', 'क्या करना है', 'क्या क्या करना है'];
+const TODO_ASK = ['remaining tasks', 'pending tasks', 'tasks that i have to do', 'tasks i have to do', 'things i have to do', 'tasks for today', 'what i have to do today', 'what did i forget to do', 'what do i need to do', 'what do i have to do', 'what should i do', 'my to do', 'to do list', 'todo list', 'my todo', 'my tasks', 'what are my tasks', 'what is pending', 'aaj kya karna hai', 'kya kya karna hai', 'mujhe kya karna hai', 'kya karna hai', 'आज क्या करना है', 'क्या करना है', 'क्या क्या करना है'];
 /** Phrases that make a sentence a to-do. Shared with notes.js. */
 export const STRONG_TODO = ['need to', 'needs to', 'have to', 'has to', 'must', 'should', 'dont forget', 'do not forget', 'remember to', 'make sure', 'remind me', 'karna hai', 'karni hai', 'karne hai', 'karna padega', 'lana hai', 'laana hai', 'dena hai', 'lena hai', 'bhejna hai', 'jana hai', 'jaana hai', 'mat bhoolna', 'bhoolna mat', 'yaad se', 'yaad dilana', 'yaad dila dena', 'याद दिलाना', 'करना है', 'लाना है', 'देना है', 'लेना है', 'जाना है', 'मत भूलना', 'याद से'].map(norm);
 
@@ -292,7 +296,47 @@ export function hasFuzzy(text, word) {
   return has(text, word) || text.split(' ').some((x) => similar(x, word));
 }
 
+// "Hey Echo, …": the wake words are often misheard ("Here you go", "Hey Ko", "Vehicles"), and the
+// leftover words would hide the real request. Found with real recorded voice (tests/lookup.test.mjs).
+const WAKE = /^(?:(?:hey|hi|hello|ok|okay|o)\s+)?(?:echo|eko|ekko|ecko|eco|echoes|cove|ko|keo|feiko|hecko)\b\s*/;
+const RETRY_OK = new Set(['did_take', 'took_it', 'find_item', 'ask_note', 'todos', 'what_day', 'where_am_i', 'who_lives', 'who_is', 'today', 'set_reminder', 'messages', 'routine', 'save_item', 'about']);
+
 export function classify(text, ctx = {}) {
+  // "…tomorrow at 11 am, set a reminder" (often heard as "said a reminder"): an instruction, not content.
+  const trailer = String(text || '').match(/^(.*?)[,.\s]+(?:please\s+)?(?:set|said|sat|put|add|make)\s+(?:a\s+|the\s+)?reminders?[.!]?\s*$/i);
+  if (trailer && trailer[1].trim().split(/\s+/).length >= 3) {
+    const r = classify(trailer[1], ctx);
+    return r.intent === 'unknown' ? { ...r, clean: r.clean || trailer[1].trim() } : r;
+  }
+  const first = classifyCore(text, ctx);
+  if (first.intent !== 'unknown') return first;
+  const raw = String(text || '').trim();
+  const t = norm(raw);
+  // 1. a clear wake phrase: drop it; even a plain note should not start with "Hey Echo"
+  const woke = t.match(WAKE);
+  if (woke && t.length > woke[0].length) {
+    const rest = t.slice(woke[0].length);
+    const r = classifyCore(rest, ctx);
+    return r.intent === 'unknown' ? { ...r, clean: raw.split(/\s+/).slice(woke[0].trim().split(' ').length).join(' ').replace(/^[,.!\s]+/, '') } : r;
+  }
+  // 2. a short lead-in sentence ("Here you go. Did I take…") or 1-2 stray words before a command.
+  // Never for a to-do ("I have to put the files in the locker" must stay a to-do).
+  if (hasAny(t, STRONG_TODO)) return first;
+  const chunks = raw.split(/(?<=[.?!,])\s+/);
+  const tries = [];
+  if (chunks.length > 1 && chunks[0].split(/\s+/).length <= 3) tries.push(chunks.slice(1).join(' '));
+  const words = raw.split(/\s+/);
+  const sentenceTries = tries.length;
+  for (let k = 1; k <= 2 && k < words.length - 1; k++) tries.push(words.slice(k).join(' '));
+  for (let i = 0; i < tries.length; i++) {
+    const r = classifyCore(tries[i], ctx);
+    // dropping single words is riskier: only for questions and commands, not "where I kept it" / "I did it"
+    if (RETRY_OK.has(r.intent) && (i < sentenceTries || !['save_item', 'took_it'].includes(r.intent))) return r;
+  }
+  return first;
+}
+
+function classifyCore(text, ctx = {}) {
   const t = norm(text);
   if (!t) return { intent: 'empty' };
 

@@ -93,4 +93,28 @@ test('a one-word match out of several is not an answer', () => {
   assert.ok(bestAnswer(notes, 'ramesh bill').sentence.includes('450'));
 });
 
+test('real recorded voice (Indian English, Parakeet output) is understood', () => {
+  // Exact transcripts of the user's own voice clips, misheard wake words included.
+  assert.equal(classify('Here you go. Did I take my tablets today?').intent, 'did_take');
+  assert.equal(classify('Vehicles Did I take my tablets today?').intent, 'did_take');
+  assert.equal(classify('Hey Echo, who is Priya?').intent, 'who_is');
+  assert.equal(classify('Hey, Ko, can you tell me the electrician Ramesh number?').intent, 'ask_note');
+  assert.equal(classify('Tell me all the remaining tasks that I have to do today which I have forgot.').intent, 'todos');
+  const note = classify('Echo. I need to pay the electricity bill tomorrow at eleven am, set a reminder.');
+  assert.equal(note.intent, 'unknown'); // a note with a to-do and a reminder
+  assert.ok(note.clean.startsWith('I need to pay'));
+  assert.ok(!/reminder/.test(note.clean), note.clean); // the spoken instruction is not part of the note
+  assert.equal(classify('Here you go, I had lunch').intent, 'took_it');
+  assert.equal(classify('Meena said the plumber will come').intent, 'unknown'); // ordinary notes stay notes
+});
+
+test('language: misheard "Hey Ko" does not turn an English question into Hindi', async () => {
+  const { detectLang } = await import('../src/understand.js');
+  assert.equal(detectLang('Hey Ko, can you tell me the electrician Ramesh number?'), 'en');
+  assert.equal(detectLang('mera chashma kahan hai'), 'hi');
+  assert.equal(detectLang('Mujhe shaam 7 baje Meena ko phone karna yaad dilana'), 'hi');
+  assert.equal(detectLang('kya maine khana khaya'), 'hi');
+  assert.equal(detectLang('Where are my glasses?'), 'en');
+});
+
 console.log(`${passed} lookup tests passed`);

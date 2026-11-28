@@ -113,4 +113,11 @@ test('intents for record-first', () => {
   assert.ok(!isQuestion('Ramesh will come tomorrow'));
 });
 
+test('a time said in words is not left in the reminder title', () => {
+  const r = reminderFrom('I need to pay the electricity bill tomorrow at eleven AM');
+  assert.equal(r.what, 'Pay the electricity bill');
+  assert.equal(r.time.hh, 11);
+  assert.equal(r.tomorrow, true);
+});
+
 console.log(`${passed} note tests passed${process.exitCode ? ', some FAILED' : ''}`);
