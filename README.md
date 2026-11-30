@@ -7,6 +7,8 @@ It is **record first**, like the AI pendants (Limitless, Bee, Plaud): turn it on
 > Built for the Scaler × Wispr Flow "Build for Bharat" hackathon. Theme: **Healthcare access**.
 > Positioning: a general memory assistant, **not a medical device**. No diagnosis, treatment or cure claims.
 
+**Live demo (no install):** https://gaganraip29.github.io/mem-echo/ (open in Chrome, tap **"▶ No mic? Simulate a day"** or speak). The live demo is the patient app only, using the browser's speech recogniser; the family dashboard and Echo's own Parakeet speech model need the server below.
+
 ## Run it (one command, no keys, no accounts)
 
 ```bash

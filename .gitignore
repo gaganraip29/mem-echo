@@ -5,3 +5,4 @@ Thumbs.db
 .vercel
 firmware/test/*.exe
 firmware/test/pack_wav
+.claude/
