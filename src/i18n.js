@@ -1,4 +1,4 @@
-// i18n.js — every sentence Echo says, in English and Hindi.
+// i18n.js — every sentence Echo says, in English, Hindi and Kannada.
 import { itemLabel } from './understand.js';
 
 const S = {
@@ -297,7 +297,7 @@ const S = {
     todayIntro: 'आज:',
     unknown: (cg) => `मुझे पक्का नहीं पता। क्या ${cg} को फ़ोन करूं?`,
     part_morning: 'सुबह', part_afternoon: 'दोपहर', part_evening: 'शाम', part_night: 'रात',
-    dayIs: (weekday, date, part, time) => `आज ${weekday} है, ${date}। अभी ${part} है, ${time}।`,
+    dayIs: (weekday, date, part, time) => `आज ${weekday} है, ${date}। अभी ${time} हैं।`,
     youAreAt: (address) => `आप अपने घर में सुरक्षित हैं। आपका पता है ${address}।`,
     noAddress: (cg) => `यह अभी सेव नहीं है। क्या ${cg} को फ़ोन करूं?`,
     doseTaken: (name, time) => `हां। ${time} हो गया: ${name}।`,
@@ -378,23 +378,218 @@ const S = {
       return e.text;
     },
   },
+  kn: {
+    holdToTalk: 'ಒತ್ತಿ ಹಿಡಿದು ಮಾತನಾಡಿ',
+    podScan: 'Echo Pod ಹುಡುಕಿ',
+    podDisconnect: 'ಸಂಪರ್ಕ ತೆಗೆಯಿರಿ',
+    podNone: 'Echo Pod ಸಂಪರ್ಕವಾಗಿಲ್ಲ',
+    podOptional: 'ಬೇಕಿದ್ದರೆ ಪಾಡ್ ಅನ್ನು ಬಟ್ಟೆಗೆ ಹಾಕಿ, ಫೋನ್ ಜೇಬಿನಲ್ಲಿ ಇಡಿ. ಪಾಡ್ ಇಲ್ಲದೆಯೂ Echo ಕೆಲಸ ಮಾಡುತ್ತದೆ.',
+    podConnecting: 'Echo Pod ಗೆ ಸಂಪರ್ಕಿಸುತ್ತಿದ್ದೇನೆ…',
+    podConnected: (name) => `${name} ಸಂಪರ್ಕವಾಯಿತು. ಕೇಳಲು ಶುರು ಮಾಡಲು ಬಟನ್ ಒತ್ತಿ; ಹೇಳಲು ಅಥವಾ ಕೇಳಲು ಒತ್ತಿ ಹಿಡಿಯಿರಿ.`,
+    podFailed: 'ಪಾಡ್‌ಗೆ ಸಂಪರ್ಕಿಸಲು ಆಗಲಿಲ್ಲ. ಪಾಡ್ ಆನ್ ಆಗಿದೆಯೇ, ಫೋನ್ ಹತ್ತಿರ ಇದೆಯೇ ನೋಡಿ.',
+    podNoBluetooth: 'ಬ್ಲೂಟೂತ್‌ಗೆ Android ಅಥವಾ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ Google Chrome ಬೇಕು.',
+    podNoBluetoothShort: 'Echo Pod ಗೆ ಬ್ಲೂಟೂತ್ ಇರುವ Chrome ಬೇಕು. ಆ್ಯಪ್ ಅದಿಲ್ಲದೆಯೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ.',
+    podMicInUse: 'ಪಾಡ್ ಮೈಕ್ ಬಳಕೆಯಲ್ಲಿದೆ. ಒತ್ತಿ = ದಿನವಿಡೀ ಕೇಳುವುದು · ಒತ್ತಿ ಹಿಡಿಯಿರಿ = ಹೇಳಿ/ಕೇಳಿ',
+    podMicRecords: 'ಪಾಡ್ ಧ್ವನಿ ರೆಕಾರ್ಡ್ ಮಾಡುತ್ತದೆ; ಪದಗಳನ್ನು ಫೋನ್ ಮೈಕ್ ಕೇಳುತ್ತದೆ. ಒತ್ತಿ = ಕೇಳುವುದು · ಒತ್ತಿ ಹಿಡಿಯಿರಿ = ಹೇಳಿ',
+    tellAskPod: 'ಇಲ್ಲಿ ಅಥವಾ ಪಾಡ್ ಬಟನ್ ಒತ್ತಿ ಹಿಡಿಯಿರಿ',
+    startListening: 'ಕೇಳಲು ಶುರು ಮಾಡಿ',
+    startListeningHint: 'Echo ದಿನವಿಡೀ ಕೇಳುತ್ತದೆ ಮತ್ತು ಪ್ರತಿ ಮಾತುಕತೆಯನ್ನು ನೋಟ್ ಆಗಿ ಬರೆದುಕೊಳ್ಳುತ್ತದೆ.',
+    captureOn: 'ಕೇಳುತ್ತಿದ್ದೇನೆ — ನೋಟ್ ಮಾಡುತ್ತಿದ್ದೇನೆ',
+    capturePaused: 'ನಿಲ್ಲಿಸಲಾಗಿದೆ',
+    captureWaiting: 'ಯಾರಾದರೂ ಮಾತನಾಡಲು ಕಾಯುತ್ತಿದ್ದೇನೆ…',
+    captureCount: (n) => `ಇಲ್ಲಿಯವರೆಗೆ ${n} ನೋಟ್`,
+    captureLast: 'ಕೊನೆಯದು',
+    captureStopped: (n) => `ಕೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಿದೆ. ${n} ನೋಟ್ ಮಾಡಿದೆ.`,
+    pause: 'ನಿಲ್ಲಿಸಿ',
+    resume: 'ಮುಂದುವರಿಸಿ',
+    yourDay: 'ನಿಮ್ಮ ದಿನ',
+    timeline: 'ಟೈಮ್‌ಲೈನ್',
+    todayLabel: 'ಇಂದು',
+    yesterdayLabel: 'ನಿನ್ನೆ',
+    statNotes: 'ನೋಟ್',
+    statTodos: 'ಹೊಸ ಕೆಲಸ',
+    statDone: 'ಮುಗಿದಿದೆ',
+    metWith: 'ಜನರು',
+    dayEmpty: 'ಇಂದು ಇನ್ನೂ ಏನೂ ಇಲ್ಲ. ಕೇಳಲು ಶುರು ಮಾಡಿ, ಅಥವಾ Echo ಗೆ ಏನಾದರೂ ಹೇಳಿ.',
+    hearDay: 'ನನ್ನ ದಿನ ಕೇಳಿಸು',
+    daySay: (offset, n) => `${offset === -1 ? 'ನಿನ್ನೆ' : 'ಇಂದು'} ನಿಮ್ಮ ${n} ನೋಟ್‌ಗಳಿವೆ.`,
+    dayPeople: (list) => `ನೀವು ${list} ಅವರೊಂದಿಗೆ ಮಾತನಾಡಿದಿರಿ.`,
+    dayTodos: (n) => `${n} ಹೊಸ ಕೆಲಸಗಳು ಬಂದವು.`,
+    dayDone: (n) => `ನೀವು ${n} ಕೆಲಸ ಮುಗಿಸಿದಿರಿ.`,
+    yesterdayNone: 'ನಿನ್ನೆಯ ಯಾವುದೇ ನೋಟ್ ಇಲ್ಲ.',
+    recordBtn: 'ರೆಕಾರ್ಡ್',
+    recordHint: 'ಮಾತುಕತೆ ರೆಕಾರ್ಡ್ ಮಾಡಲು ಒತ್ತಿ',
+    tellAsk: 'ಹೇಳಲು ಅಥವಾ ಕೇಳಲು ಒತ್ತಿ ಹಿಡಿಯಿರಿ',
+    recordingNow: 'ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ',
+    recStopSave: 'ನಿಲ್ಲಿಸಿ ಉಳಿಸಿ',
+    making: 'ನೋಟ್ ಮಾಡುತ್ತಿದ್ದೇನೆ…',
+    nothingHeard: 'ಉಳಿಸಲು ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ.',
+    convSaved: (title) => `ಉಳಿಸಲಾಗಿದೆ: ${title}.`,
+    todoCount: (n) => `ನೀವು ${n} ಕೆಲಸ ಮಾಡಬೇಕಿದೆ.`,
+    willRemind: (what, when) => `${when} ನೆನಪಿಸುತ್ತೇನೆ: ${what}.`,
+    noted: (text) => `ಬರೆದುಕೊಂಡೆ: ${text}.`,
+    todoNoTime: 'ರಿಮೈಂಡರ್ ಬೇಕಿದ್ದರೆ ಸಮಯ ಹೇಳಿ.',
+    sayCancel: 'ತಪ್ಪಾಗಿದ್ದರೆ "ರದ್ದು ಮಾಡು" ಎಂದು ಹೇಳಿ.',
+    removed: 'ಸರಿ, ತೆಗೆದುಹಾಕಿದೆ.',
+    todosNone: 'ನಿಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿ ಯಾವುದೇ ಕೆಲಸ ಇಲ್ಲ.',
+    todosIntro: (n) => `ನೀವು ${n} ಕೆಲಸ ಮಾಡಬೇಕಿದೆ:`,
+    inNote: (when, title) => `${when}, “${title}” ನೋಟ್‌ನಲ್ಲಿ:`,
+    askNone: (topic, cg) => `${topic} ಬಗ್ಗೆ ನನ್ನ ಬಳಿ ಏನೂ ಇಲ್ಲ. ${cg} ಅವರಿಗೆ ಕರೆ ಮಾಡಲೇ?`,
+    notesTitle: 'ನೋಟ್‌ಗಳು',
+    todoTitle: 'ಮಾಡಬೇಕಾದ ಕೆಲಸಗಳು',
+    summaryTitle: 'ಸಾರಾಂಶ',
+    remindersTitle: 'ರಿಮೈಂಡರ್‌ಗಳು',
+    transcriptTitle: 'ಪೂರ್ಣ ಮಾತುಕತೆ',
+    playRecording: '▶ ರೆಕಾರ್ಡಿಂಗ್ ಕೇಳಿ',
+    deleteNote: 'ನೋಟ್ ಅಳಿಸಿ',
+    back: '← ಹಿಂದೆ',
+    aiMade: 'ಈ ಸಾರಾಂಶವನ್ನು ಇದೇ ಫೋನ್‌ನಲ್ಲಿ Chrome ನ AI ಮಾಡಿದೆ',
+    autoMade: 'ತಾನಾಗಿ ಮಾಡಿದ ಸಾರಾಂಶ — ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ',
+    undo: 'ಹಿಂಪಡೆಯಿರಿ',
+    noNotes: 'ಇನ್ನೂ ನೋಟ್ ಇಲ್ಲ. ರೆಕಾರ್ಡ್ ಒತ್ತಿ, ಅಥವಾ ಮೈಕ್ ಒತ್ತಿ ಹಿಡಿದು ಏನಾದರೂ ಹೇಳಿ.',
+    open: 'ತೆರೆಯಿರಿ',
+    fromNote: 'ಇಂದ',
+    todoDone: (x) => `ಮುಗಿಯಿತು: ${x}.`,
+    todosShort: (n) => `${n} ಕೆಲಸ`,
+    remindersShort: (n) => `${n} ರಿಮೈಂಡರ್`,
+    noVoice: 'ಧ್ವನಿಗೆ Google Chrome ಬೇಕು. ಕೆಳಗೆ ಟೈಪ್ ಮಾಡಿಯೂ ಹೇಳಬಹುದು.',
+    listening: 'ಕೇಳುತ್ತಿದ್ದೇನೆ…',
+    thinking: 'ಒಂದು ಕ್ಷಣ…',
+    tapToStart: 'Echo ಶುರು ಮಾಡಲು ಒತ್ತಿ',
+    startNote: 'ನಿಮ್ಮ ಧ್ವನಿ ಕೇಳಲು Echo ಗೆ ಮೈಕ್ ಬೇಕು.',
+    next: 'ಮುಂದಿನದು',
+    noReminder: 'ಇಂದು ಇನ್ನು ರಿಮೈಂಡರ್ ಇಲ್ಲ',
+    yes: 'ಹೌದು',
+    no: 'ಇಲ್ಲ',
+    call: (n) => `${n} ಅವರಿಗೆ ಕರೆ ಮಾಡಿ`,
+    done: 'ಆಯ್ತು',
+    typeInstead: 'ಟೈಪ್ ಮಾಡಿ ಹೇಳಿ',
+    send: 'ಕಳುಹಿಸಿ',
+    speakLouder: 'ಸ್ವಲ್ಪ ಜೋರಾಗಿ ಮಾತನಾಡಿ',
+    noisy: 'ಇಲ್ಲಿ ಗದ್ದಲ ಇದೆ — ಫೋನ್ ಹತ್ತಿರ ಬಂದು ಮಾತನಾಡಿ',
+    tryHints: ['"ಸಂಜೆ 7 ಗಂಟೆಗೆ ಮೀನಾಗೆ ಕರೆ ಮಾಡಲು ನೆನಪಿಸು"', '"ಇವತ್ತು ಏನಾಯಿತು?"', '"ಇವತ್ತು ಏನು ಮಾಡಬೇಕು?"', '"ನಾನು ಮಾತ್ರೆ ತಗೊಂಡೆನಾ?"', '"ನನ್ನ ಕನ್ನಡಕ ಎಲ್ಲಿದೆ?"', '"ಮೀನಾ ಯಾರು?"'],
+    notCaught: 'ಕ್ಷಮಿಸಿ, ನನಗೆ ಕೇಳಿಸಲಿಲ್ಲ. ಬಟನ್ ಒತ್ತಿ ಹಿಡಿದು, ಸ್ವಲ್ಪ ಹತ್ತಿರದಿಂದ ಮತ್ತೆ ಹೇಳಿ.',
+    micBlocked: 'ನಾನು ಮೈಕ್ ಬಳಸಲು ಆಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಈ ಪುಟಕ್ಕೆ ಮೈಕ್ ಅನುಮತಿ ಕೊಡಿ.',
+    confirmSave: (item, place) => `${item} — ${place}. ಸರಿಯೇ?`,
+    saved: (item, place) => `ಸರಿ. ${item} — ${place}. ನಾನು ನೆನಪಿಟ್ಟುಕೊಳ್ಳುತ್ತೇನೆ.`,
+    sayAgain: 'ಸರಿ, ಮತ್ತೆ ಹೇಳಿ. ಉದಾಹರಣೆಗೆ: ನನ್ನ ಕನ್ನಡಕ ಡ್ರಾಯರ್‌ನಲ್ಲಿ ಇಟ್ಟಿದ್ದೇನೆ.',
+    needPlace: (item) => `${item} ಎಂದು ಕೇಳಿಸಿತು, ಆದರೆ ಎಲ್ಲಿ ಇಟ್ಟಿರಿ ಎಂದು ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ, ಉದಾಹರಣೆಗೆ: ${item} ಡ್ರಾಯರ್‌ನಲ್ಲಿ ಇಟ್ಟಿದ್ದೇನೆ.`,
+    savedUnclear: (cg) => `ನನಗೆ ಸರಿಯಾಗಿ ಅರ್ಥವಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಧ್ವನಿಯನ್ನು ಉಳಿಸಿದ್ದೇನೆ. ${cg} ಅವರು ನಂತರ ಕೇಳುತ್ತಾರೆ.`,
+    yesOrNo: 'ದಯವಿಟ್ಟು ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ.',
+    foundIntro: (when) => `${when} ನೀವು ಹೇಳಿದ್ದಿರಿ:`,
+    foundMany: (n, item) => `${item} ಗೆ ${n} ಜಾಗಗಳಿವೆ. ಹೊಸದು ಮೊದಲು.`,
+    notFound: (item, cg) => `${item} ಎಲ್ಲಿ ಇಟ್ಟಿರಿ ಎಂದು ನೀವು ನನಗೆ ಹೇಳಿಲ್ಲ. ${cg} ಅವರಿಗೆ ಕರೆ ಮಾಡಲೇ?`,
+    whoIs: (p) => `ಇವರು ${p.name} — ನಿಮ್ಮ ${p.relation}. ${p.fact || ''}`.trim(),
+    whoUnknown: (name, cg) => `${name} ಅವರ ಕಾರ್ಡ್ ನನ್ನ ಬಳಿ ಇಲ್ಲ. ${cg} ಅವರಿಗೆ ಕರೆ ಮಾಡಲೇ?`,
+    todayNone: 'ಇಂದಿನದು ಇನ್ನೂ ಏನೂ ಉಳಿಸಿಲ್ಲ.',
+    todayIntro: 'ಇಂದು:',
+    unknown: (cg) => `ನನಗೆ ಖಚಿತವಾಗಿ ಗೊತ್ತಿಲ್ಲ. ${cg} ಅವರಿಗೆ ಕರೆ ಮಾಡಲೇ?`,
+    part_morning: 'ಬೆಳಿಗ್ಗೆ', part_afternoon: 'ಮಧ್ಯಾಹ್ನ', part_evening: 'ಸಂಜೆ', part_night: 'ರಾತ್ರಿ',
+    dayIs: (weekday, date, part, time) => `ಇಂದು ${weekday}, ${date}. ಈಗ ${time}.`,
+    youAreAt: (address) => `ನೀವು ನಿಮ್ಮ ಮನೆಯಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿದ್ದೀರಿ. ನಿಮ್ಮ ವಿಳಾಸ: ${address}.`,
+    noAddress: (cg) => `ಅದು ಇನ್ನೂ ಉಳಿಸಿಲ್ಲ. ${cg} ಅವರಿಗೆ ಕರೆ ಮಾಡಲೇ?`,
+    doseTaken: (name, time) => `ಹೌದು. ${time}ಗೆ ಆಯಿತು: ${name}.`,
+    doseNoRecord: (names, due, cg) => `ಇದು ಆದ ದಾಖಲೆ ನನ್ನ ಬಳಿ ಇಲ್ಲ: ${names}, ಸಮಯ ${due}. ದಯವಿಟ್ಟು ಈಗ ಇನ್ನೊಂದು ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ. ನಿಮ್ಮ ಮಾತ್ರೆ ಡಬ್ಬಿ ನೋಡಿ, ಅಥವಾ ${cg} ಅವರಿಗೆ ಕರೆ ಮಾಡಿ.`,
+    doseUpcoming: (name, time) => `ಇನ್ನೂ ಇಲ್ಲ. ${name} ಸಮಯ ${time}.`,
+    doseNone: (cg) => `ನನ್ನ ಬಳಿ ಯಾವುದೇ ಔಷಧಿ ರಿಮೈಂಡರ್ ಇಲ್ಲ. ${cg} ಅವರಿಗೆ ಕರೆ ಮಾಡಲೇ?`,
+    routineNext: (name, step) => `${name}. ಮುಂದಿನದು: ${step}.`,
+    routineAllDone: (name) => `${name}: ಎಲ್ಲಾ ಕೆಲಸ ಮುಗಿಸಿದಿರಿ. ತುಂಬಾ ಒಳ್ಳೆಯದು.`,
+    routinePrompt: (name, step) => `${name} ಸಮಯ. ಮೊದಲು: ${step}.`,
+    routineNone: 'ಯಾವುದೇ ದಿನಚರಿ ಇಲ್ಲ. ಕುಟುಂಬದವರು ಸೇರಿಸಬಹುದು.',
+    routineStepsDone: (a, b) => `${b} ರಲ್ಲಿ ${a} ಆಯಿತು`,
+    lostCalm: 'ನೀವು ಸುರಕ್ಷಿತವಾಗಿದ್ದೀರಿ. ಗಾಬರಿ ಬೇಡ. ಇದ್ದಲ್ಲೇ ಇರಿ.',
+    lostHome: (address) => `ನಿಮ್ಮ ಮನೆಯ ವಿಳಾಸ: ${address}.`,
+    lostTold: (cg) => `${cg} ಅವರಿಗೆ ತಿಳಿಸಿದ್ದೇನೆ, ಅವರು ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತಾರೆ.`,
+    lostFailed: (cg) => `ಸಂದೇಶ ಹೋಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ${cg} ಅವರಿಗೆ ಕರೆ ಬಟನ್ ಒತ್ತಿ.`,
+    lostBtn: 'ನಾನು ದಾರಿ ತಪ್ಪಿದ್ದೇನೆ — ಸಹಾಯ',
+    lostShare: 'ನನ್ನ ಸ್ಥಳ ಕಳುಹಿಸಿ',
+    lostClose: 'ಈಗ ಸರಿ ಇದ್ದೇನೆ',
+    famAdded: (by, what, time) => `${by} ರಿಮೈಂಡರ್ ಸೇರಿಸಿದ್ದಾರೆ: ${what}, ${time}ಗೆ.`,
+    reassure: 'ನೀವು ಸುರಕ್ಷಿತವಾಗಿದ್ದೀರಿ, ಮುಖ್ಯವಾದದ್ದನ್ನು ನಾನು ನೆನಪಿಸುತ್ತೇನೆ.',
+    takenNoted: (name, due) => `ಧನ್ಯವಾದ. ಆಯಿತು ಎಂದು ಬರೆದುಕೊಂಡೆ: ${name}, ಸಮಯ ${due}.`,
+    alreadyTaken: (name, time) => `ಇದು ಈಗಾಗಲೇ ${time}ಗೆ ಆಗಿದೆ: ${name}. ದಯವಿಟ್ಟು ಇನ್ನೊಂದು ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ.`,
+    activityNoted: (time) => `ಸರಿ. ನೀವು ಇದನ್ನು ${time}ಗೆ ಮಾಡಿದಿರಿ ಎಂದು ಬರೆದುಕೊಂಡೆ.`,
+    alsoTicked: (list) => `ಇವನ್ನೂ ಮುಗಿದಿದೆ ಎಂದು ಗುರುತಿಸಿದೆ: ${list}.`,
+    didYes: (time, text) => `ಹೌದು. ${time}ಗೆ ನೀವು ಹೇಳಿದ್ದಿರಿ: ${text}.`,
+    didHeard: (time, text) => `${time}ಗೆ ಯಾರೋ ಹೇಳಿದ್ದು ಕೇಳಿಸಿತು: ${text}. ಅದು ನೀವೇ ಎಂದು ಖಚಿತವಿಲ್ಲ.`,
+    didYesStep: (time, text) => `ಹೌದು. ${time}ಗೆ ಇದು ಮುಗಿಯಿತು: ${text}.`,
+    noRecordOf: (cg) => `ಇಂದು ಇದರ ದಾಖಲೆ ಇಲ್ಲ. ಖಚಿತವಿಲ್ಲದಿದ್ದರೆ ಒಮ್ಮೆ ನೋಡಿ, ಅಥವಾ ${cg} ಅವರನ್ನು ಕೇಳಿ.`,
+    taskNoRecord: (names, due) => `ಇದರ ದಾಖಲೆ ಇಲ್ಲ: ${names}, ಸಮಯ ${due}.`,
+    heardHint: (time) => `${time}ಗೆ ಯಾರೋ ತೆಗೆದುಕೊಂಡೆ ಎಂದರು, ಆದರೆ ಯಾರೂ ಖಚಿತಪಡಿಸಿಲ್ಲ.`,
+    newMessage: (by) => `${by} ಅವರಿಂದ ಧ್ವನಿ ಸಂದೇಶ ಬಂದಿದೆ.`,
+    messageFrom: (by) => `${by} ಅವರ ಸಂದೇಶ`,
+    noMessages: 'ಹೊಸ ಸಂದೇಶ ಇಲ್ಲ.',
+    playMsg: 'ಕೇಳಿ',
+    okay: 'ಸರಿ.',
+    about: 'ನಾನು Echo Yaad, ನಿಮ್ಮ ನೆನಪಿನ ಸಹಾಯಕಿ. ನಾನು ಚಾಟ್ ರೋಬೋಟ್ ಅಲ್ಲ. ನೀವು ಹೇಳುವುದನ್ನು ಮತ್ತು ಕೇಳುವುದನ್ನು ಬರೆದುಕೊಳ್ಳುತ್ತೇನೆ, ನೆನಪಿಸುತ್ತೇನೆ, ವಸ್ತುಗಳು ಎಲ್ಲಿವೆ ಎಂದು ಹೇಳುತ್ತೇನೆ. ನಿಮ್ಮ ನೋಟ್‌ಗಳು ಮತ್ತು ರೆಕಾರ್ಡಿಂಗ್‌ಗಳು ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತವೆ.',
+    aboutEcho: (model) => `ಇಂಗ್ಲಿಷ್ ಅನ್ನು ನಾನು Echo ಸರ್ವರ್‌ನಲ್ಲಿ ಓಡುವ ನನ್ನದೇ ಮಾಡೆಲ್ ${model} ಮೂಲಕ ಅರ್ಥ ಮಾಡಿಕೊಳ್ಳುತ್ತೇನೆ. ಧ್ವನಿ ಉಳಿಯುವುದಿಲ್ಲ, Google ಗೆ ಹೋಗುವುದಿಲ್ಲ.`,
+    aboutBrowser: 'ಕನ್ನಡದಲ್ಲಿ ನಿಮ್ಮ ಧ್ವನಿಯನ್ನು ಪದಗಳಾಗಿ ಬದಲಿಸುವುದು ಬ್ರೌಸರ್‌ನ ಸ್ಪೀಚ್ ಸೇವೆ; Chrome ನಲ್ಲಿ ಅದು Google.',
+    browserSpeechOff: 'ಈ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ ಬರೆಸುವುದನ್ನು ಕುಟುಂಬದವರು ಆಫ್ ಮಾಡಿದ್ದಾರೆ, ದಯವಿಟ್ಟು ಟೈಪ್ ಮಾಡಿ.',
+    noNumber: (topic) => `${topic} ಬಗ್ಗೆ ನೋಟ್‌ಗಳಿವೆ, ಆದರೆ ಯಾವುದೇ ನಂಬರ್ ಅಥವಾ ವಿಳಾಸ ಉಳಿಸಿಲ್ಲ. ನೀವು ಹೇಳಿ, ನಾನು ನೆನಪಿಟ್ಟುಕೊಳ್ಳುತ್ತೇನೆ.`,
+    notSaved: 'ಸರಿ, ನಾನು ಉಳಿಸಲಿಲ್ಲ.',
+    nothingToCancel: 'ರದ್ದು ಮಾಡಲು ಏನೂ ಇಲ್ಲ.',
+    didYouMean: (title) => `ನಿಮ್ಮ ನೋಟ್ “${title}” ಇಂದ:`,
+    calling: (cg) => `${cg} ಅವರಿಗೆ ಕರೆ ಮಾಡುತ್ತಿದ್ದೇನೆ.`,
+    noPhone: (cg) => `${cg} ಅವರ ನಂಬರ್ ಇನ್ನೂ ಉಳಿಸಿಲ್ಲ. ಕುಟುಂಬದವರಿಂದ ಸೇರಿಸಿಕೊಳ್ಳಿ.`,
+    medSay: (time, name) => `${time} ಆಯಿತು. ${name}.`,
+    medDone: (name) => `ತುಂಬಾ ಒಳ್ಳೆಯದು. ಬರೆದುಕೊಂಡೆ: ${name}.`,
+    medWait: 'ಮುಗಿದ ಮೇಲೆ "ಆಯ್ತು" ಎಂದು ಹೇಳಿ.',
+    incoming: 'ರಿಮೈಂಡರ್',
+    incomingSelf: 'ನಿಮ್ಮ ರಿಮೈಂಡರ್ — ನಿಮ್ಮದೇ ಧ್ವನಿಯಲ್ಲಿ',
+    doctorStart: 'ಮಾತುಕತೆ ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ. ಮುಗಿದ ಮೇಲೆ Stop ಒತ್ತಿ.',
+    doctorStop: (cg) => `ಮಾತುಕತೆ ಉಳಿಸಲಾಗಿದೆ. ಇವು ಮುಖ್ಯ ಅಂಶಗಳು. ${cg} ಅವರೂ ಇವನ್ನು ನೋಡಬಹುದು.`,
+    doctorBanner: 'ಮಾತುಕತೆ ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ',
+    stop: 'ನಿಲ್ಲಿಸಿ',
+    draftLabel: 'ಮುಖ್ಯ ಅಂಶಗಳು — ಕರಡು, ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ',
+    noteConfirm: (n) => `ನಾನು ನೆನಪಿಟ್ಟುಕೊಳ್ಳುತ್ತೇನೆ: ${n}. ಸರಿಯೇ?`,
+    noteSaved: 'ಸರಿ, ನಾನು ನೆನಪಿಟ್ಟುಕೊಳ್ಳುತ್ತೇನೆ.',
+    noteFound: (when) => `${when} ನೀವು ಹೇಳಿದ್ದಿರಿ:`,
+    noteNone: (topic, cg) => `${topic} ಬಗ್ಗೆ ನೀವು ನನಗೆ ಏನೂ ಹೇಳಿಲ್ಲ. ${cg} ಅವರಿಗೆ ಕರೆ ಮಾಡಲೇ?`,
+    remindConfirm: (what, when) => `${when} ನೆನಪಿಸುತ್ತೇನೆ: ${what}. ಸರಿಯೇ?`,
+    remindNoTime: (what) => `${what} — ಯಾವಾಗ ನೆನಪಿಸಲಿ? ಸಮಯದೊಂದಿಗೆ ಮತ್ತೆ ಹೇಳಿ, ಉದಾಹರಣೆಗೆ: ಸಂಜೆ 7 ಗಂಟೆಗೆ ನೆನಪಿಸು.`,
+    remindNoWhat: 'ಯಾವುದಕ್ಕೆ ರಿಮೈಂಡರ್ ಇಡಲಿ? ಉದಾಹರಣೆಗೆ: ಸಂಜೆ 7 ಗಂಟೆಗೆ ಮೀನಾಗೆ ಕರೆ ಮಾಡಲು ನೆನಪಿಸು.',
+    remindSaved: (what, when) => `ಸರಿ. ${when} ಗಂಟೆ ಬಾರಿಸಿ ನೆನಪಿಸುತ್ತೇನೆ: ${what}.`,
+    todayAt: (time) => `ಇಂದು ${time}ಗೆ`,
+    tomorrowAt: (time) => `ನಾಳೆ ${time}ಗೆ`,
+    unclearTag: 'ಸ್ಪಷ್ಟವಿಲ್ಲ',
+    family: 'ಕುಟುಂಬ',
+    youSaid: 'ನೀವು ಹೇಳಿದ್ದು',
+    event: (e) => {
+      const d = e.data || {};
+      if (e.type === 'item_saved') return `${d.item ? itemLabel(d.item, 'kn') : 'ವಸ್ತು'} ${d.place || ''} ಇಟ್ಟಿರಿ`;
+      if (e.type === 'med_taken') return `ಆಯಿತು: ${d.med || 'ರಿಮೈಂಡರ್'}`;
+      if (e.type === 'med_missed') return `ತಪ್ಪಿತು: ${d.med || 'ರಿಮೈಂಡರ್'}`;
+      if (e.type === 'doctor_visit') return 'ನೀವು ಒಂದು ಮಾತುಕತೆ ರೆಕಾರ್ಡ್ ಮಾಡಿದಿರಿ';
+      if (e.type === 'note_saved') return `ನೋಟ್ ಉಳಿಸಲಾಗಿದೆ: ${d.title || d.note || ''}`;
+      if (e.type === 'todo_done') return `ಕೆಲಸ ಮುಗಿಯಿತು: ${d.todo || ''}`;
+      if (e.type === 'reminder_set') return `ರಿಮೈಂಡರ್ ಇಟ್ಟಿದೆ: ${d.what || ''}`;
+      return e.text;
+    },
+  },
 };
 
+export const LANGS = ['en', 'hi', 'kn'];
+/** Speech / date locale for a UI language. */
+export const localeOf = (lang) => ({ hi: 'hi-IN', kn: 'kn-IN' }[lang] || 'en-IN');
+
 export function t(lang) {
-  return S[lang === 'hi' ? 'hi' : 'en'];
+  return S[LANGS.includes(lang) ? lang : 'en'];
 }
 
 const DAYS = {
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   hi: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'],
+  kn: ['ಭಾನುವಾರ', 'ಸೋಮವಾರ', 'ಮಂಗಳವಾರ', 'ಬುಧವಾರ', 'ಗುರುವಾರ', 'ಶುಕ್ರವಾರ', 'ಶನಿವಾರ'],
 };
 const MONTHS = {
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   hi: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'],
+  kn: ['ಜನವರಿ', 'ಫೆಬ್ರವರಿ', 'ಮಾರ್ಚ್', 'ಏಪ್ರಿಲ್', 'ಮೇ', 'ಜೂನ್', 'ಜುಲೈ', 'ಆಗಸ್ಟ್', 'ಸೆಪ್ಟೆಂಬರ್', 'ಅಕ್ಟೋಬರ್', 'ನವೆಂಬರ್', 'ಡಿಸೆಂಬರ್'],
 };
 
 function partOfDay(h, lang) {
   if (lang === 'hi') return h < 5 ? 'रात' : h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 20 ? 'शाम' : 'रात';
+  if (lang === 'kn') return h < 5 ? 'ರಾತ್ರಿ' : h < 12 ? 'ಬೆಳಿಗ್ಗೆ' : h < 16 ? 'ಮಧ್ಯಾಹ್ನ' : h < 20 ? 'ಸಂಜೆ' : 'ರಾತ್ರಿ';
   return h < 5 ? 'night' : h < 12 ? 'morning' : h < 16 ? 'afternoon' : h < 20 ? 'evening' : 'night';
 }
 
@@ -406,6 +601,7 @@ export function clockWords(date, lang) {
   const h12 = h % 12 || 12;
   const mm = m ? ':' + String(m).padStart(2, '0') : '';
   if (lang === 'hi') return `${partOfDay(h, 'hi')} ${h12}${mm} बजे`;
+  if (lang === 'kn') return `${partOfDay(h, 'kn')} ${h12}${mm} ಗಂಟೆ`;
   return `${h12}${mm} ${h < 12 ? 'am' : 'pm'}`;
 }
 
@@ -423,13 +619,17 @@ export function whenWords(ts, lang, now = new Date()) {
     const day = sameDay(d, now) ? 'आज' : sameDay(d, y) ? 'कल' : daysAgo < 7 ? `${DAYS.hi[d.getDay()]} को` : `${d.getDate()} ${MONTHS.hi[d.getMonth()]} को`;
     return `${day} ${clockWords(d, 'hi')}`;
   }
+  if (lang === 'kn') {
+    const day = sameDay(d, now) ? 'ಇಂದು' : sameDay(d, y) ? 'ನಿನ್ನೆ' : daysAgo < 7 ? DAYS.kn[d.getDay()] : `${d.getDate()} ${MONTHS.kn[d.getMonth()]}`;
+    return `${day} ${clockWords(d, 'kn')}ಗೆ`;
+  }
   const day = sameDay(d, now) ? 'Today' : sameDay(d, y) ? 'Yesterday' : daysAgo < 7 ? `On ${DAYS.en[d.getDay()]}` : `On ${d.getDate()} ${MONTHS.en[d.getMonth()]}`;
   return `${day} at ${clockWords(d, 'en')}`;
 }
 
 /** Header: "Thursday afternoon · 27 November" */
 export function dayHeader(lang, now = new Date()) {
-  const L = lang === 'hi' ? 'hi' : 'en';
+  const L = LANGS.includes(lang) ? lang : 'en';
   return `${DAYS[L][now.getDay()]} ${partOfDay(now.getHours(), L)} · ${now.getDate()} ${MONTHS[L][now.getMonth()]}`;
 }
 

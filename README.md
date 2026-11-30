@@ -65,7 +65,7 @@ Worn as a pendant, on a wrist strap or clipped to a pocket, so the phone can sta
 Protocol (same as the Android app): service `e5c0a000-6f2b-4a8c-9d4e-0c1a2b3c4d5e`; AUDIO notify `[seq u16][codec 0 = PCM16 16 kHz, 1 = IMA-ADPCM][payload]`; CONTROL write `0x01` start / `0x02` stop / `0x03` bookmark; STATUS notify `[battery %][flags: bit0 button held, bit1 charging]`.
 
 ### Languages
-English, Hindi and Hinglish, for voice and screen.
+English, Hindi, Hinglish and **Kannada (ಕನ್ನಡ)**, for voice and screen. Tap the language chip to switch (English → हिंदी → ಕನ್ನಡ). Kannada replies are spoken where the device has a Kannada voice (Chrome on Android); otherwise they are shown on screen.
 
 ## Automated testing and the evaluator
 
@@ -98,7 +98,7 @@ Pitch deck: `deck/Echo-Yaad-pitch-deck.pdf`, rebuilt from the same claims file w
 
 | File | What it does |
 |---|---|
-| `src/understand.js` | Intents, time parsing, "Echo, …" commands, fuzzy matching, language detection (English, Hindi, Hinglish). |
+| `src/understand.js` | Intents, time parsing, "Echo, …" commands, fuzzy matching, language detection (English, Hindi, Hinglish, Kannada). |
 | `src/notes.js` | Note engine: sentences → to-dos → reminders; title, summary, precise answers. |
 | `src/care.js` | Memory-care logic: dose status, repeats, routine, orientation, family digest. |
 | `src/app.js` | The app: all-day listening, quick notes, asking, care features, family screen, pod controls. |
@@ -113,7 +113,7 @@ No framework, no build step: plain HTML, CSS and JavaScript modules, and a depen
 ## What it depends on
 
 - **Speech to text (English): our own model**, the same one the Echo Notes Android app picked by benchmark: **NVIDIA Parakeet-TDT** (110M by default, 0.6B v2 optional) with **Silero VAD v6.2**, run by **sherpa-onnx 2.0.3** inside the container (`server/asr.mjs`). Open models from the sherpa-onnx GitHub releases; free, no key, no per-minute cost, and speech never goes to Google. Measured: see the table below and `node tests/speech.test.mjs`.
-- **Speech to text (Hindi/Hinglish), and fallback:** the browser's Web Speech API (free, no key; in Chrome audio goes to Google). If it stops, typing keeps everything working.
+- **Speech to text (Hindi/Hinglish/Kannada), and fallback:** the browser's Web Speech API (free, no key; in Chrome audio goes to Google). If it stops, typing keeps everything working.
 - **No cloud AI API** (such as Gemini): a key the evaluator would not have, rate limits, network latency, and sending health conversations to a third party would all hurt speed, reliability and privacy.
 - **Summaries:** rule-based by default; Chrome's on-device Summarizer is used when present. No cloud AI is required.
 - **Bluetooth:** Web Bluetooth in Chrome (optional pod; about ₹700 of parts).
@@ -140,7 +140,7 @@ The first four rows come from the Echo Notes benchmark (`EchoNotes/eval/RESULTS.
 |---|---|---|---|
 | Notes, transcripts, recordings, reminders, where things are | **Only on the phone** (browser storage) | On the phone | The person; family through the PIN on that phone |
 | English speech | **Not stored** | Streamed to the Echo server you run (your Docker container), transcribed in memory, then discarded | Nobody |
-| Hindi / Hinglish speech | Not stored by Echo | The browser's speech service (**Google in Chrome**) | Google, under the browser's terms. The family can switch this off; then Hindi users type |
+| Hindi / Hinglish / Kannada speech | Not stored by Echo | The browser's speech service (**Google in Chrome**) | Google, under the browser's terms. The family can switch this off; then Hindi and Kannada users type |
 | Family digest | Echo server | Topics, statuses and counts only; never transcripts or audio | Family members who have the code |
 | Family voice messages and family reminders | Echo server until the phone picks them up, then on the phone | — | The person |
 

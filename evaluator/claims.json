@@ -250,6 +250,25 @@
    ]
   },
   {
+   "id": "kannada",
+   "status": "IMPLEMENTED",
+   "title": "Kannada: every reply and the main voice commands (ಕನ್ನಡ)",
+   "evidence": [
+    {
+     "file": "src/i18n.js",
+     "regex": "kn: \\{"
+    },
+    {
+     "file": "src/understand.js",
+     "regex": "DID_KN"
+    },
+    {
+     "file": "tests/kannada.test.mjs",
+     "regex": "kannada language tests passed"
+    }
+   ]
+  },
+  {
    "id": "pod_ble",
    "status": "IMPLEMENTED",
    "title": "Optional Echo Pod: Bluetooth scan, button and microphone",

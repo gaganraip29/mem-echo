@@ -7,7 +7,7 @@ import { classify, detectLang, yesNo, itemKey, itemCanon, itemLabel, norm, extra
 import { buildNote, noteText, matchingSentences, bestAnswer } from './notes.js';
 import { doseStatus, markTaken, bumpRepeat, currentRoutine, nextStep, routineProgress, partOfDay, buildFamilyDigest, isMedicineLike, logActivity, findActivity, completedBy, activityMatches } from './care.js';
 import { aiSummary } from './ai.js';
-import { t, whenWords, clockWords, dayHeader, hhmmWords } from './i18n.js';
+import { t, whenWords, clockWords, dayHeader, hhmmWords, LANGS, localeOf } from './i18n.js';
 import { createListener, speechInputSupported, recordingSupported, unlockAudio, speak, stopSpeaking, playBlob, startRingtone, recordClip, trackRecognitionSupported, audio, detectEngine, engineInfo, preferBrowserSpeech, usesEchoModel } from './voice.js';
 import { EchoPod, bluetoothSupported } from './pod.js';
 import { loadState, saveState, demoState, saveClip, getClip, deleteClip, cleanupClips, resetAll, uid, bellPicture } from './store.js';
@@ -34,7 +34,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Demo links (#shot=…) run on in-memory demo data and never touch the person's stored data.
 const SHOT_MODE = typeof location !== 'undefined' && /^#shot=/.test(location.hash);
 const persist = () => (SHOT_MODE ? Promise.resolve() : saveState(S));
-const L = () => S.settings.lang;
+const L = () => (LANGS.includes(S.settings.lang) ? S.settings.lang : 'en');
+const LANG_NAMES = { en: 'English', hi: 'हिंदी', kn: 'ಕನ್ನಡ' };
+const nextLang = (lang) => LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
 const cg = () => S.caregiver.name || 'family';
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
@@ -88,7 +90,7 @@ function tapAnswer(res) {
 
 function yesNoButtons(lang) {
   return [
-    h('button', { class: 'big-btn yes', onclick: () => tapAnswer({ text: lang === 'hi' ? 'haan' : 'yes', confidence: null, typed: true }) }, t(lang).yes),
+    h('button', { class: 'big-btn yes', onclick: () => tapAnswer({ text: { hi: 'haan', kn: 'ಹೌದು' }[lang] || 'yes', confidence: null, typed: true }) }, t(lang).yes),
     h('button', { class: 'big-btn no', onclick: () => tapAnswer({ text: 'no', confidence: null, typed: true }) }, t(lang).no),
   ];
 }
@@ -127,7 +129,8 @@ async function onUtterance({ text, confidence, blob = null, error = null, typed 
     return reply(t(uiLang).notCaught, uiLang, { heard: text || null });
   }
 
-  const lang = typed ? (detectLang(text) === 'hi' || uiLang === 'hi' ? 'hi' : 'en') : detectLang(text);
+  // Typed English in a Hindi or Kannada app still gets its answer in the app's language.
+  const lang = typed ? (detectLang(text) !== 'en' ? detectLang(text) : uiLang) : detectLang(text);
   const clipId = blob ? await saveClip(blob) : null;
   const heard = typed ? null : text;
 
@@ -187,7 +190,7 @@ async function onUtterance({ text, confidence, blob = null, error = null, typed 
   ui.reassure = repeatCount >= 3 && ['what_day', 'where_am_i', 'who_lives', 'routine'].includes(r.intent);
 
   switch (r.intent) {
-    case 'about': return reply(t(lang).about + ' ' + (usesEchoModel(lang === 'hi' ? 'hi-IN' : 'en-IN') ? t(lang).aboutEcho(engineInfo().model) : t(lang).aboutBrowser), lang, { heard });
+    case 'about': return reply(t(lang).about + ' ' + (usesEchoModel(localeOf(lang)) ? t(lang).aboutEcho(engineInfo().model) : t(lang).aboutBrowser), lang, { heard });
     case 'did_take': return handleDidTake(r, lang, heard);
     case 'took_it': return handleDone(r.topic, text, lang, heard);
     case 'messages': return playMessages(lang);
@@ -361,7 +364,7 @@ function startBlock() {
   const c = ui.capture;
   if (!c || !c.on || c.paused || c.listener || c.sim) return;
   c.listener = createListener({
-    lang: L() === 'hi' ? 'hi-IN' : 'en-IN',
+    lang: localeOf(L()),
     continuous: true,
     wantClip: S.settings.saveClips,
     podStream: podStream(),
@@ -491,13 +494,19 @@ const SAMPLE_DAY = {
     ['Papa hum Saturday ko bachchon ke saath aa rahe hain', 'Purana photo album nikaal ke rakhna, Arjun dekhna chahta hai', 'Aur kal subah 11 baje LIC ka premium bharna hai', 'Echo, aaj kya karna hai?'],
     ['Plumber Suresh Monday subah aayega', 'Naye nal ke liye 500 rupaye chahiye', 'Paise pehle se ready rakhna hai'],
   ],
+  kn: [
+    ['ಅಪ್ಪಾ, ನಾವು ಶನಿವಾರ ಮಕ್ಕಳ ಜೊತೆ ಬರುತ್ತಿದ್ದೇವೆ', 'ಹಳೆಯ ಫೋಟೋ ಆಲ್ಬಮ್ ತೆಗೆದು ಇಡಬೇಕು, ಅರ್ಜುನ್ ನೋಡಬೇಕಂತೆ', 'ಮತ್ತೆ ನಾಳೆ ಬೆಳಿಗ್ಗೆ 11 ಗಂಟೆಗೆ LIC ಪ್ರೀಮಿಯಂ ಕಟ್ಟಬೇಕು', 'Echo, ಇವತ್ತು ಏನು ಮಾಡಬೇಕು?'],
+    ['ಪ್ಲಂಬರ್ ಸುರೇಶ್ ಸೋಮವಾರ ಬೆಳಿಗ್ಗೆ ಬರುತ್ತಾರೆ', 'ಹೊಸ ನಲ್ಲಿಗೆ 500 ರೂಪಾಯಿ ಬೇಕು', 'ಅವರು ಬರುವ ಮೊದಲು ದುಡ್ಡು ರೆಡಿ ಇಡಬೇಕು'],
+  ],
 };
+/** Speak a saved text in its own language (a Kannada note stays Kannada in an English app). */
+const speechLang = (text, lang) => (detectLang(text) !== 'en' ? detectLang(text) : lang);
 
 async function simulateDay() {
   if (ui.capture) await stopCapture();
   await startCapture({ sim: true });
   const c = ui.capture;
-  for (const convo of SAMPLE_DAY[L() === 'hi' ? 'hi' : 'en']) {
+  for (const convo of SAMPLE_DAY[L()] || SAMPLE_DAY.en) {
     for (const line of convo) {
       if (!ui.capture) return;
       c.live = line;
@@ -541,7 +550,7 @@ async function announceNote(note, set, lang) {
   if (note.todos.length) parts.push(T.todoCount(note.todos.length));
   set.forEach((s) => parts.push(T.willRemind(s.what, whenLabel(s.when, lang))));
   setReply({ text: T.convSaved(note.title), card: noteCard(note, lang, true), actions: [h('button', { class: 'big-btn', onclick: () => openNote(note.id) }, T.open)] });
-  await speak(parts.join(' '), detectLang(note.transcript) === 'hi' ? 'hi' : lang);
+  await speak(parts.join(' '), speechLang(note.transcript, lang));
 }
 
 // ---------- asking ----------
@@ -810,7 +819,7 @@ async function ring(med, { test = false } = {}) {
     if (!active() || ui.mode !== 'idle') continue;
     const blob = med.clipId ? await getClip(med.clipId) : null;
     const played = blob ? await playBlob(blob) : false;
-    if (!played && active() && ui.mode === 'idle') await speak(t(lang).medSay(hhmmWords(med.time, lang), med.name), detectLang(med.name) === 'hi' ? 'hi' : lang);
+    if (!played && active() && ui.mode === 'idle') await speak(t(lang).medSay(hhmmWords(med.time, lang), med.name), speechLang(med.name, lang));
     await sleep(1500);
   }
   if (active()) endRing(); // nobody answered; checkMeds rings again, then marks it missed
@@ -942,7 +951,7 @@ async function handleDone(topic, text, lang, heard) {
 
 async function handleWhatDay(lang, heard) {
   const now = new Date();
-  const loc = lang === 'hi' ? 'hi-IN' : 'en-IN';
+  const loc = localeOf(lang);
   const part = t(lang)['part_' + partOfDay(now.getHours())];
   await reply(calm(t(lang).dayIs(now.toLocaleDateString(loc, { weekday: 'long' }), now.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }), part, clockWords(now, lang)), lang), lang, { heard });
 }
@@ -951,11 +960,12 @@ function renderOrient() {
   if (!S) return;
   const now = new Date();
   const lang = L();
-  const loc = lang === 'hi' ? 'hi-IN' : 'en-IN';
+  const loc = localeOf(lang);
   $('#orient').replaceChildren(
     h('div', { class: 'orient-day' }, now.toLocaleDateString(loc, { weekday: 'long' })),
     h('div', { class: 'orient-date' }, now.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' })),
-    h('div', { class: 'orient-part' }, `${cap(t(lang)['part_' + partOfDay(now.getHours())])} · ${clockWords(now, lang)}`),
+    // Hindi and Kannada clock words already name the part of the day ("ಮಧ್ಯಾಹ್ನ 1:25 ಗಂಟೆ")
+    h('div', { class: 'orient-part' }, lang === 'en' ? `${cap(t(lang)['part_' + partOfDay(now.getHours())])} · ${clockWords(now, lang)}` : clockWords(now, lang)),
     S.profile && S.profile.address ? h('div', { class: 'orient-where' }, '🏠 ' + S.profile.address) : null);
 }
 
@@ -1305,7 +1315,7 @@ function renderPod() {
     return;
   }
   const status = st.status === 'connected'
-    ? [h('b', {}, st.name || 'Echo Pod'), ` · ${st.battery != null ? st.battery + '%' : ''}${st.charging ? ' ⚡' : ''}`, h('div', { class: 'pod-sub' }, trackRecognitionSupported() || usesEchoModel(L() === 'hi' ? 'hi-IN' : 'en-IN') ? T.podMicInUse : T.podMicRecords)]
+    ? [h('b', {}, st.name || 'Echo Pod'), ` · ${st.battery != null ? st.battery + '%' : ''}${st.charging ? ' ⚡' : ''}`, h('div', { class: 'pod-sub' }, trackRecognitionSupported() || usesEchoModel(localeOf(L())) ? T.podMicInUse : T.podMicRecords)]
     : st.status === 'connecting'
       ? [h('b', {}, T.podConnecting)]
       : [h('b', {}, T.podNone), h('div', { class: 'pod-sub' }, T.podOptional)];
@@ -1345,7 +1355,7 @@ function levelWarnings(level) {
 async function beginListening() {
   if (!speechInputSupported()) { openTyping(); return; }
   // Family can forbid sending voice to the browser's speech service (Google in Chrome).
-  const lang = L() === 'hi' ? 'hi-IN' : 'en-IN';
+  const lang = localeOf(L());
   if (!usesEchoModel(lang) && S.settings.allowBrowserSpeech === false) { openTyping(); setReply({ text: t(L()).browserSpeechOff }); return; }
   stopSpeaking();
   ui.resumeAfterTell = await pauseCapture();
@@ -1355,7 +1365,7 @@ async function beginListening() {
   renderTalk();
   if (pod.connected && !pod.streaming) { await pod.startStreaming(); ui.stopPodAfterTell = true; }
   listener = createListener({
-    lang: L() === 'hi' ? 'hi-IN' : 'en-IN',
+    lang: localeOf(L()),
     wantClip: S.settings.saveClips,
     podStream: podStream(),
     names: knownNames(),
@@ -1447,7 +1457,7 @@ function timeline(lang) {
   }
   const T = t(lang);
   return [...groups.values()].map((g) => {
-    const label = g.t >= dayStart(0) ? T.todayLabel : g.t >= dayStart(-1) ? T.yesterdayLabel : new Date(g.t).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+    const label = g.t >= dayStart(0) ? T.todayLabel : g.t >= dayStart(-1) ? T.yesterdayLabel : new Date(g.t).toLocaleDateString(localeOf(lang), { weekday: 'long', day: 'numeric', month: 'long' });
     return h('div', { class: 'day-group' }, h('h3', { class: 'day-label' }, label), ...g.notes.map((n) => noteCard(n, lang)));
   });
 }
@@ -1455,9 +1465,10 @@ function timeline(lang) {
 function renderHome() {
   const lang = L();
   const T = t(lang);
-  document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
+  document.documentElement.lang = lang;
   $('#day').textContent = dayHeader(lang);
-  $('#lang-btn').textContent = lang === 'hi' ? 'English' : 'हिंदी';
+  // The button names the language it switches to: English -> हिंदी -> ಕನ್ನಡ -> English
+  $('#lang-btn').textContent = LANG_NAMES[nextLang(lang)];
   $('#family-btn').textContent = '⚙ ' + T.family;
   const nx = nextReminder();
   $('#next-card').textContent = nx ? `🔔 ${T.next}: ${nx.m.name} — ${hhmmWords(nx.m.time, lang)}` : T.noReminder;
@@ -1575,19 +1586,19 @@ function renderFamily() {
   parts.push(section('Speech recognition',
     field('Engine for English', engSel),
     h('p', { class: 'muted' }, eng.ready
-      ? `Same models as the Echo Notes Android app, chosen by benchmark (Parakeet beat Moonshine in every noisy test). Runs on the Echo server (${eng.engine}), not Google; no keys, no per-minute cost. Hindi and Hinglish use the browser's service, because Parakeet is an English model.`
+      ? `Same models as the Echo Notes Android app, chosen by benchmark (Parakeet beat Moonshine in every noisy test). Runs on the Echo server (${eng.engine}), not Google; no keys, no per-minute cost. Hindi, Hinglish and Kannada use the browser's service, because Parakeet is an English model.`
       : `Not loaded: ${eng.reason || 'server not reachable'}. Using the browser's speech service.`),
     (() => {
       const allow = h('input', { type: 'checkbox' });
       allow.checked = S.settings.allowBrowserSpeech !== false;
       allow.addEventListener('change', async () => { S.settings.allowBrowserSpeech = allow.checked; await persist(); });
-      return h('label', { class: 'field inline' }, allow, h('span', {}, "Allow voice through the browser's speech service (Google in Chrome) for Hindi, or when Echo's model is not loaded. Off = type instead; no audio goes to Google."));
+      return h('label', { class: 'field inline' }, allow, h('span', {}, "Allow voice through the browser's speech service (Google in Chrome) for Hindi and Kannada, or when Echo's model is not loaded. Off = type instead; no audio goes to Google."));
     })(),
     h('table', { class: 'data-table' },
       h('tr', {}, h('th', {}, 'Data'), h('th', {}, 'Stored'), h('th', {}, 'Processed')),
       h('tr', {}, h('td', {}, 'Notes, transcripts, recordings, reminders'), h('td', {}, 'Only on this phone'), h('td', {}, 'On this phone')),
       h('tr', {}, h('td', {}, 'English speech'), h('td', {}, 'Not stored'), h('td', {}, 'Echo server you run, in memory, then discarded')),
-      h('tr', {}, h('td', {}, 'Hindi speech'), h('td', {}, 'Not stored by Echo'), h('td', {}, "Browser's speech service (Google in Chrome), if allowed above")),
+      h('tr', {}, h('td', {}, 'Hindi and Kannada speech'), h('td', {}, 'Not stored by Echo'), h('td', {}, "Browser's speech service (Google in Chrome), if allowed above")),
       h('tr', {}, h('td', {}, 'Family digest'), h('td', {}, 'Echo server'), h('td', {}, 'Topics, statuses and counts only')))));
 
   // family link (relay)
@@ -1800,7 +1811,7 @@ async function init() {
   $('#lost-btn').addEventListener('click', () => { unlockAudio(); showLost(L()); });
   $('#ring-done').addEventListener('click', () => reminderDone(L()));
   $('#lang-btn').addEventListener('click', async () => {
-    S.settings.lang = L() === 'hi' ? 'en' : 'hi';
+    S.settings.lang = nextLang(L());
     await persist();
     renderHome();
   });

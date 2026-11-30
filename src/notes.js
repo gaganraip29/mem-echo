@@ -2,7 +2,7 @@
 // a title, a short summary, a to-do list and reminders with times.
 // Rule-based and on-device, so it is free, fast and predictable. Pure functions; tested in tests/.
 
-import { norm, extractTime, keyPoints, STRONG_TODO, hasFuzzy, topicWords, wantsNumber } from './understand.js';
+import { norm, extractTime, keyPoints, isStrongTodo, knTime, hasFuzzy, topicWords, wantsNumber } from './understand.js';
 
 function has(text, phrase) {
   return (' ' + text + ' ').includes(' ' + phrase + ' ');
@@ -18,7 +18,7 @@ export function splitSentences(segments) {
 
 // Action words that make a sentence a to-do when the sentence starts with them ("Buy milk", "Call Ramesh").
 const ACTION_START = ['buy', 'call', 'pay', 'bring', 'send', 'book', 'pick', 'collect', 'take', 'give', 'fix', 'check', 'visit', 'meet', 'renew', 'submit', 'order', 'get', 'clean', 'cook', 'water', 'switch', 'turn', 'lock', 'charge', 'go', 'ask', 'tell', 'email', 'message', 'text', 'return', 'drink', 'eat', 'walk', 'post', 'print', 'carry', 'keep', 'wake'];
-const LEAD_FILLER = ['so', 'and', 'then', 'okay', 'ok', 'also', 'please', 'and then', 'but', 'haan', 'acha', 'achha', 'toh', 'to', 'aur', 'phir', 'papa', 'mummy', 'mumma', 'maa', 'mom', 'dad', 'beta', 'ji', 'dekho', 'suno', 'listen'];
+const LEAD_FILLER = ['so', 'and', 'then', 'okay', 'ok', 'also', 'please', 'and then', 'but', 'haan', 'acha', 'achha', 'toh', 'to', 'aur', 'phir', 'papa', 'mummy', 'mumma', 'maa', 'mom', 'dad', 'beta', 'ji', 'dekho', 'suno', 'listen', 'ಮತ್ತೆ', 'ಮತ್ತು', 'ಆಮೇಲೆ', 'ಸರಿ', 'ಅಪ್ಪಾ', 'ಅಮ್ಮಾ', 'ನೋಡಿ', 'ಕೇಳಿ'];
 const MODAL = [
   'you need to', 'we need to', 'i need to', 'need to', 'you have to', 'we have to', 'i have to', 'have to', 'you must', 'we must', 'i must', 'must',
   'you should', 'we should', 'i should', 'should', 'dont forget to', 'do not forget to', 'dont forget', 'do not forget', 'remember to', 'make sure to', 'make sure you', 'make sure',
@@ -29,7 +29,7 @@ const TAIL_FILLER = ['okay', 'ok', 'please', 'na', 'haan', 'right', 'alright', '
 /** Is this sentence something someone has to do? */
 export function isTodo(sentence) {
   const t = norm(sentence);
-  if (STRONG_TODO.some((c) => has(t, c))) return true;
+  if (isStrongTodo(t)) return true;
   const words = t.split(' ');
   while (words.length && LEAD_FILLER.includes(words[0])) words.shift();
   return ACTION_START.includes(words[0]) && words.length >= 2;
@@ -51,14 +51,14 @@ export function cleanTodo(sentence) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-const DAY_WORDS = /(?:^|\s)(?:today|tonight|tomorrow|aaj|kal|आज|कल)(?=\s|$)/gi;
+const DAY_WORDS = /(?:^|\s)(?:today|tonight|tomorrow|aaj|kal|आज|कल|ಇವತ್ತು|ಇಂದು|ನಾಳೆ)(?=\s|$)/gi;
 
 /** A to-do sentence with a time becomes a reminder: { what, time, tomorrow } */
 export function reminderFrom(sentence) {
   const time = extractTime(sentence);
   if (!time) return null;
-  const tomorrow = /(?:^|\s)(?:tomorrow|kal|कल)(?=\s|$)/.test(norm(sentence));
-  let what = cleanTodo(sentence);
+  const tomorrow = /(?:^|\s)(?:tomorrow|kal|कल|ನಾಳೆ)(?=\s|$)/.test(norm(sentence));
+  let what = knTime(cleanTodo(sentence)); // Kannada time words read the same way extractTime reads them
   // "at eleven am": extractTime reads number words as digits, so do the same before cutting the time out
   what = what.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?=\s+(?:am|pm|a m|p m|baje|o clock|in the)\b)/gi,
     (w) => String(['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'].indexOf(w.toLowerCase()) + 1));

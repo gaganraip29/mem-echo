@@ -45,7 +45,7 @@ Create a 1-minute reminder (5b). Expect full-screen call UI. Ignore it: rings ag
   - Mumble / stay silent on Tell: "Sorry, I didn't catch that".
   - Cough or 2-word sound while listening: no note created.
   - Talk while Echo speaks: Echo stops and listens.
-  - Switch language with the language chip: replies in Hindi.
+  - Switch language with the language chip: replies in Hindi; tap again for Kannada (try typing "ನಾನು ಮಾತ್ರೆ ತಗೊಂಡೆನಾ?", "did I take my tablet?").
 
 ## 9. Family screen (PIN 1234)
 Check: notes, reminders, people, where things are kept, activity log; change "split seconds"; "Reset demo data".

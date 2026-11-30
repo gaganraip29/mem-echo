@@ -26,7 +26,7 @@ slides.push(`<section class="slide title">
   <div class="logo">Echo <span>Yaad</span></div>
   <p class="tag">Your day, written down. Ask when you forget.</p>
   <p class="sub">A voice memory assistant for people with memory loss, Alzheimer's and dementia, and the families who care for them. Anyone who forgets things can use it too.</p>
-  <p class="meta">Theme: Healthcare access · Voice first · English, Hindi and Hinglish · Best with the <b>Echo Pod</b>, a 20 mm wearable button and microphone, so the phone can stay in a pocket; works on a phone alone too</p>
+  <p class="meta">Theme: Healthcare access · Voice first · English, Hindi, Hinglish and Kannada · Best with the <b>Echo Pod</b>, a 20 mm wearable button and microphone, so the phone can stay in a pocket; works on a phone alone too</p>
   <p class="meta">Code: public GitHub repository, started with <b>docker compose up</b> (no keys, no accounts)</p>
 </section>`);
 
@@ -68,7 +68,7 @@ slide('Architecture', `<div class="arch">
   <div class="down">↓</div>
   ${layer('1. Input', ['Voice: phone microphone', 'Echo Pod: button + microphone over Bluetooth LE', 'Typing'])}
   <div class="down">↓</div>
-  ${layer('2. Speech recognition + intent processing', ['Silero VAD v6.2 → Parakeet-TDT (English, Echo server)', 'Browser speech service (Hindi)', 'Intent rules for English, Hindi, Hinglish; fuzzy names'])}
+  ${layer('2. Speech recognition + intent processing', ['Silero VAD v6.2 → Parakeet-TDT (English, Echo server)', 'Browser speech service (Hindi, Kannada)', 'Intent rules for English, Hindi, Hinglish, Kannada; fuzzy names'])}
   <div class="down">↓</div>
   ${layer('3. Memory engine (on the phone)', ['Notes and summaries', 'Reminders', 'Medication log', 'Activity log', 'Where things are kept', 'Retrieval: one-sentence answers'])}
   <div class="down">↓</div>
@@ -103,7 +103,7 @@ slide('Echo Pod: the phone can stay in your pocket', `<div class="pod">
 
 // 5 Voice flow
 slide('The voice flow, and what happens when it goes wrong', `
-  <div class="flow"><span>Speak</span><b>→</b><span>Listen: our own Parakeet + Silero model (English) or the browser (Hindi), or typed</span><b>→</b><span>Understand intent (English, Hindi, Hinglish)</span><b>→</b><span>Confirm before saving</span><b>→</b><span>Note, reminder or answer</span><b>→</b><span>Reply by voice and screen</span></div>
+  <div class="flow"><span>Speak</span><b>→</b><span>Listen: our own Parakeet + Silero model (English) or the browser (Hindi, Kannada), or typed</span><b>→</b><span>Understand intent (English, Hindi, Hinglish, Kannada)</span><b>→</b><span>Confirm before saving</span><b>→</b><span>Note, reminder or answer</span><b>→</b><span>Reply by voice and screen</span></div>
   ${li([
     '<b>Misheard words:</b> names and places match even with a wrong letter ("rameshh" finds Ramesh, "drawyer" means drawer).',
     '<b>Unclear or low confidence:</b> it says it did not catch it and asks again. It never guesses. After two failures the raw recording is kept for family.',
@@ -147,7 +147,7 @@ slide('Safe and honest by design', `
 slide('Where your data goes', table(['Data', 'Stored', 'Processed', 'Who can see it'], [
     ['Notes, transcripts, recordings, reminders, where things are', '<b>Only on the phone</b> (browser storage)', 'On the phone', 'The person; family through the PIN on that phone'],
     ['English speech', '<b>Not stored</b>', 'Streamed to the Echo server you run, transcribed in memory, then discarded', 'Nobody'],
-    ['Hindi and Hinglish speech', 'Not stored by Echo', 'The browser\'s speech service (Google in Chrome)', 'Google, under the browser\'s terms. Family can switch this off; then Hindi users type'],
+    ['Hindi, Hinglish and Kannada speech', 'Not stored by Echo', 'The browser\'s speech service (Google in Chrome)', 'Google, under the browser\'s terms. Family can switch this off; then Hindi and Kannada users type'],
     ['Family digest', 'Echo server', 'Topics, statuses and counts only', 'Family members with the code'],
     ['Family voice messages and reminders', 'Echo server until the phone picks them up, then on the phone', '—', 'The person'],
   ]) + '<p class="note">Stored and processed are different: nothing personal is stored anywhere except the phone, apart from the family digest and messages waiting for delivery. India\'s DPDP Act 2023 applies; its Rules were notified in November 2025 and most duties apply from about May 2027. We design for consent of the person or a guardian now.</p>', 'dense');
@@ -170,7 +170,7 @@ slide('Dependencies, and what happens if they get costly or stop', table(
   ['Dependency', 'Used for', 'If it becomes costly or stops'],
   [
     ['Our speech model: Parakeet-TDT + Silero VAD (open models, sherpa-onnx, fetched from GitHub releases after start)', 'English speech to text', 'Already free and self-hosted, so it cannot get costly. If the download is blocked or memory is short, the browser\'s recogniser is used automatically; typing always works.'],
-    ['Browser speech recognition (Web Speech API; in Chrome the audio goes to Google; free, no key)', 'Hindi and Hinglish, and the fallback for English', 'If it stops: English keeps working on our model; Hindi falls back to typing until we add a Hindi speech model (next step). We chose not to add a cloud AI API: a key, rate limits and sending health conversations to a third party would hurt speed, reliability and privacy.'],
+    ['Browser speech recognition (Web Speech API; in Chrome the audio goes to Google; free, no key)', 'Hindi, Hinglish and Kannada, and the fallback for English', 'If it stops: English keeps working on our model; Hindi falls back to typing until we add a Hindi speech model (next step). We chose not to add a cloud AI API: a key, rate limits and sending health conversations to a third party would hurt speed, reliability and privacy.'],
     ['Web Bluetooth (Chrome)', 'Echo Pod microphone and button', 'The phone microphone works alone. The Android app uses native Bluetooth.'],
     ['Our small Node server (no database, no keys)', 'Family page, reminders and voice messages from family, lost alerts', 'The patient app keeps working offline. Only the family link pauses. Any small host can run it.'],
     ['Echo Pod hardware (about ₹700 of parts, nRF52, two MEMS microphones)', 'Hands-free listening', 'Optional. The app is the product; the pod is an upgrade.'],

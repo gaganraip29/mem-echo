@@ -1,13 +1,16 @@
-// understand.js — turns a spoken sentence (English, Hindi or Hinglish) into an intent.
+// understand.js — turns a spoken sentence (English, Hindi, Hinglish or Kannada) into an intent.
 // Pure functions only, so it runs in the browser and in Node tests.
 
 // ---------- text normalisation ----------
 
 const DEVANAGARI = /[ऀ-ॿ]/;
+const KANNADA = /[ಀ-೿]/;
 
 export function norm(text) {
   return String(text || '')
     .normalize('NFC')
+    .replace(/[‌‍]/g, '') // zero-width joiners: ಪಾಸ್‌ಬುಕ್ == ಪಾಸ್ಬುಕ್
+    .replace(/[೦-೯]/g, (d) => String(d.charCodeAt(0) - 0x0ce6)) // Kannada digits -> 0-9
     .toLowerCase()
     .replace(/़/g, '') // nukta: फ़ -> फ
     .replace(/ँ/g, 'ं') // chandrabindu -> anusvara: कहाँ -> कहां
@@ -19,7 +22,10 @@ export function norm(text) {
     .trim();
 }
 
+// Kannada glues endings onto words (ಕನ್ನಡಕ -> ಕನ್ನಡಕವನ್ನು, ಎಲ್ಲಿ -> ಎಲ್ಲಿದೆ), so a Kannada phrase
+// matches at the start of a word; other phrases must match whole words.
 function has(text, phrase) {
+  if (KANNADA.test(phrase)) return (' ' + text).includes(' ' + phrase);
   return (' ' + text + ' ').includes(' ' + phrase + ' ');
 }
 
@@ -30,17 +36,17 @@ function hasAny(text, phrases) {
 // ---------- items ----------
 
 export const ITEMS = {
-  spectacles: { en: 'spectacles', hi: 'चश्मा', words: ['spectacles', 'specs', 'glasses', 'eyeglasses', 'reading glasses', 'chashma', 'chasma', 'chashmaa', 'chashme', 'ainak', 'चश्मा', 'चश्मे', 'ऐनक'] },
-  keys: { en: 'keys', hi: 'चाबी', words: ['keys', 'key', 'chabi', 'chaabi', 'chabhi', 'chaabhi', 'chabiyan', 'चाबी', 'चाबियां', 'चाभी'] },
-  wallet: { en: 'wallet', hi: 'बटुआ', words: ['wallet', 'purse', 'batua', 'batuaa', 'बटुआ', 'पर्स', 'वॉलेट'] },
-  medicine: { en: 'medicine', hi: 'दवाई', words: ['medicines', 'medicine', 'tablets', 'tablet', 'pills', 'dawai', 'dawaai', 'dawa', 'davai', 'goli', 'goliyan', 'दवाई', 'दवा', 'गोली', 'गोलियां'] },
-  'hearing aid': { en: 'hearing aid', hi: 'सुनने की मशीन', words: ['hearing aid', 'hearing machine', 'sunne ki machine', 'सुनने की मशीन'] },
-  dentures: { en: 'dentures', hi: 'बत्तीसी', words: ['dentures', 'false teeth', 'battisi', 'बत्तीसी', 'नकली दांत'] },
-  phone: { en: 'phone', hi: 'फोन', words: ['mobile phone', 'phone', 'mobile', 'फोन', 'मोबाइल'] },
-  remote: { en: 'TV remote', hi: 'रिमोट', words: ['tv remote', 'remote', 'रिमोट'] },
-  passbook: { en: 'passbook', hi: 'पासबुक', words: ['passbook', 'pass book', 'pension book', 'bank book', 'पासबुक'] },
-  umbrella: { en: 'umbrella', hi: 'छाता', words: ['umbrella', 'chhata', 'chata', 'chaata', 'छाता'] },
-  charger: { en: 'charger', hi: 'चार्जर', words: ['phone charger', 'charger', 'चार्जर'] },
+  spectacles: { en: 'spectacles', hi: 'चश्मा', kn: 'ಕನ್ನಡಕ', words: ['spectacles', 'specs', 'glasses', 'eyeglasses', 'reading glasses', 'chashma', 'chasma', 'chashmaa', 'chashme', 'ainak', 'चश्मा', 'चश्मे', 'ऐनक', 'ಕನ್ನಡಕ'] },
+  keys: { en: 'keys', hi: 'चाबी', kn: 'ಕೀಲಿ', words: ['keys', 'key', 'chabi', 'chaabi', 'chabhi', 'chaabhi', 'chabiyan', 'चाबी', 'चाबियां', 'चाभी', 'ಕೀಲಿ', 'ಬೀಗದ ಕೈ', 'ಚಾವಿ'] },
+  wallet: { en: 'wallet', hi: 'बटुआ', kn: 'ಪರ್ಸ್', words: ['wallet', 'purse', 'batua', 'batuaa', 'बटुआ', 'पर्स', 'वॉलेट', 'ಪರ್ಸ್', 'ವ್ಯಾಲೆಟ್'] },
+  medicine: { en: 'medicine', hi: 'दवाई', kn: 'ಮಾತ್ರೆ', words: ['medicines', 'medicine', 'tablets', 'tablet', 'pills', 'dawai', 'dawaai', 'dawa', 'davai', 'goli', 'goliyan', 'दवाई', 'दवा', 'गोली', 'गोलियां', 'ಮಾತ್ರೆ', 'ಔಷಧ', 'ಗುಳಿಗೆ'] },
+  'hearing aid': { en: 'hearing aid', hi: 'सुनने की मशीन', kn: 'ಶ್ರವಣ ಯಂತ್ರ', words: ['hearing aid', 'hearing machine', 'sunne ki machine', 'सुनने की मशीन', 'ಶ್ರವಣ ಯಂತ್ರ', 'ಕಿವಿ ಮಷೀನ್'] },
+  dentures: { en: 'dentures', hi: 'बत्तीसी', kn: 'ಹಲ್ಲಿನ ಸೆಟ್', words: ['dentures', 'false teeth', 'battisi', 'बत्तीसी', 'नकली दांत', 'ಹಲ್ಲಿನ ಸೆಟ್', 'ಕೃತಕ ಹಲ್ಲು'] },
+  phone: { en: 'phone', hi: 'फोन', kn: 'ಫೋನ್', words: ['mobile phone', 'phone', 'mobile', 'फोन', 'मोबाइल', 'ಫೋನ್', 'ಮೊಬೈಲ್'] },
+  remote: { en: 'TV remote', hi: 'रिमोट', kn: 'ರಿಮೋಟ್', words: ['tv remote', 'remote', 'रिमोट', 'ರಿಮೋಟ್'] },
+  passbook: { en: 'passbook', hi: 'पासबुक', kn: 'ಪಾಸ್‌ಬುಕ್', words: ['passbook', 'pass book', 'pension book', 'bank book', 'पासबुक', 'ಪಾಸ್ಬುಕ್', 'ಪಾಸ್ ಬುಕ್'] },
+  umbrella: { en: 'umbrella', hi: 'छाता', kn: 'ಛತ್ರಿ', words: ['umbrella', 'chhata', 'chata', 'chaata', 'छाता', 'ಛತ್ರಿ', 'ಕೊಡೆ'] },
+  charger: { en: 'charger', hi: 'चार्जर', kn: 'ಚಾರ್ಜರ್', words: ['phone charger', 'charger', 'चार्जर', 'ಚಾರ್ಜರ್'] },
 };
 
 // all (word, canon) pairs, longest first so "phone charger" beats "phone"
@@ -55,7 +61,9 @@ export function findItemWord(text) {
   return null;
 }
 
-const LEADING_FILLER = ['my', 'the', 'our', 'a', 'mera', 'meri', 'mere', 'apna', 'apni', 'apne', 'maine', 'main', 'mai', 'मेरा', 'मेरी', 'मेरे', 'अपना', 'अपनी', 'अपने', 'मैंने', 'मैं'].map(norm);
+const LEADING_FILLER = ['my', 'the', 'our', 'a', 'mera', 'meri', 'mere', 'apna', 'apni', 'apne', 'maine', 'main', 'mai', 'मेरा', 'मेरी', 'मेरे', 'अपना', 'अपनी', 'अपने', 'मैंने', 'मैं', 'ನನ್ನ', 'ನಮ್ಮ', 'ನಾನು'].map(norm);
+// A known item word, also with a Kannada ending glued on ("ಕನ್ನಡಕವನ್ನು" is "ಕನ್ನಡಕ").
+const sameItem = (w, p) => w === p || (KANNADA.test(w) && p.startsWith(w) && !p.slice(w.length).includes(' '));
 
 function stripLeading(phrase) {
   let words = norm(phrase).split(' ').filter(Boolean);
@@ -70,7 +78,7 @@ function stripLeading(phrase) {
  */
 export function itemKey(phrase) {
   const p = stripLeading(phrase);
-  const hit = ITEM_WORDS.find(([w]) => w === p);
+  const hit = ITEM_WORDS.find(([w]) => sameItem(w, p));
   return hit ? hit[1] : p;
 }
 
@@ -82,8 +90,8 @@ export function itemCanon(phrase) {
 
 export function itemLabel(phrase, lang) {
   const p = stripLeading(phrase);
-  const hit = ITEM_WORDS.find(([w]) => w === p);
-  if (hit) return ITEMS[hit[1]][lang === 'hi' ? 'hi' : 'en'];
+  const hit = ITEM_WORDS.find(([w]) => sameItem(w, p));
+  if (hit) return ITEMS[hit[1]][lang] || ITEMS[hit[1]].en;
   return p;
 }
 
@@ -92,6 +100,7 @@ export function itemLabel(phrase, lang) {
 const HINGLISH = ['hai', 'hain', 'mera', 'meri', 'mere', 'kahan', 'kaha', 'kidhar', 'rakha', 'rakhi', 'rakhe', 'kya', 'kaun', 'kon', 'nahi', 'nahin', 'haan', 'ke', 'mein', 'me', 'ki', 'ko', 'aaj', 'li', 'liya', 'kha', 'gaya', 'paas', 'upar', 'neeche', 'andar', 'sahi', 'galat', 'maine', 'wala', 'wali', 'mujhe', 'muje', 'baje', 'karna', 'karni', 'yaad', 'dilana', 'rakhna', 'bataya', 'batana', 'tha', 'thi', 'shaam', 'subah', 'raat', 'abhi', 'kal', 'bare', 'baare', 'hoga', 'kar', 'diya', 'karo'];
 
 export function detectLang(text) {
+  if (KANNADA.test(text)) return 'kn';
   if (DEVANAGARI.test(text)) return 'hi';
   const words = norm(text).split(' ');
   const hits = words.filter((w) => HINGLISH.includes(w)).length;
@@ -105,27 +114,30 @@ const ENGLISH_COMMON = new Set(['the', 'a', 'an', 'is', 'are', 'was', 'can', 'co
 // ---------- yes / no ----------
 
 const NO_WORDS = ['no', 'nope', 'wrong', 'not correct', 'not right', 'incorrect', 'galat', 'nahi', 'nahin', 'na', 'nai', 'नहीं', 'ना', 'गलत'];
-const YES_WORDS = ['yes', 'yeah', 'yep', 'correct', 'right', 'that is right', 'ok', 'okay', 'sahi', 'sahi hai', 'haan', 'han', 'ha', 'haa', 'ji', 'ji haan', 'theek', 'thik', 'theek hai', 'हां', 'हा', 'सही', 'जी', 'ठीक', 'ठीक है'];
+const YES_WORDS = ['yes', 'yeah', 'yep', 'correct', 'right', 'that is right', 'ok', 'okay', 'sahi', 'sahi hai', 'haan', 'han', 'ha', 'haa', 'ji', 'ji haan', 'theek', 'thik', 'theek hai', 'हां', 'हा', 'सही', 'जी', 'ठीक', 'ठीक है', 'ಹೌದು', 'ಹೂಂ', 'ಹೂ', 'ಸರಿ', 'ಆಯ್ತು', 'ಆಯಿತು', 'ಓಕೆ'];
+// Kannada "no" words are matched whole ("ಇಲ್ಲ" no, but "ಇಲ್ಲಿ" here).
+const NO_KN = new Set(['ಇಲ್ಲ', 'ಇಲ್ಲಾ', 'ಬೇಡ', 'ಬೇಡಾ', 'ತಪ್ಪು', 'ಸರಿಯಿಲ್ಲ', 'ಸರಿ ಇಲ್ಲ']);
 
 export function yesNo(text) {
   const t = norm(text);
   if (!t) return null;
-  if (hasAny(t, NO_WORDS)) return 'no';
+  if (hasAny(t, NO_WORDS) || t.split(' ').some((w) => NO_KN.has(w)) || t.includes('ಸರಿ ಇಲ್ಲ')) return 'no';
   if (hasAny(t, YES_WORDS)) return 'yes';
   return null;
 }
 
 // ---------- intents ----------
 
-const DONE_WORDS = ['done', 'taken', 'i took it', 'took it', 'i have taken', 'i took', 'finished', 'le li', 'le liya', 'le li hai', 'le liya hai', 'kha li', 'kha liya', 'kha li hai', 'ho gaya', 'ho gya', 'haan', 'yes', 'ले ली', 'ले लिया', 'खा ली', 'खा लिया', 'हो गया', 'हां'];
-const FIND_WORDS = ['kho gaya', 'kho gayi', 'kho gai', 'nahi mil raha', 'nahi mil rahi', 'nahi mil rahe', 'mil nahi raha', 'mil nahi rahi', 'cant find', 'cannot find', 'can not find', 'i lost my', 'misplaced', 'खो गया', 'खो गई', 'नहीं मिल रहा', 'नहीं मिल रही', 'where', 'wheres', 'kahan', 'kahaan', 'kaha hai', 'kaha he', 'kidhar', 'kaha rakha', 'kahan rakha', 'have you seen', 'find my', 'कहां', 'किधर', 'कहा है', 'कहा रखा'];
-const TODAY_WORDS = ['what did i do today', 'what happened today', 'my day', 'today summary', 'what did i do', 'summarize my day', 'summarise my day', 'summary of my day', 'summarize today', 'what did i talk about', 'how was my day', 'what happened yesterday', 'summarize yesterday', 'aaj kya', 'aaj maine kya', 'aaj kya kiya', 'aaj kya hua', 'aaj ka summary', 'kal kya hua', 'आज क्या', 'आज मैंने क्या', 'आज क्या हुआ', 'कल क्या हुआ'];
-const YESTERDAY = ['yesterday', 'kal kya hua', 'kal maine kya', 'कल क्या हुआ', 'कल मैंने क्या'];
+const DONE_WORDS = ['done', 'taken', 'i took it', 'took it', 'i have taken', 'i took', 'finished', 'le li', 'le liya', 'le li hai', 'le liya hai', 'kha li', 'kha liya', 'kha li hai', 'ho gaya', 'ho gya', 'haan', 'yes', 'ले ली', 'ले लिया', 'खा ली', 'खा लिया', 'हो गया', 'हां', 'ಆಯ್ತು', 'ಆಯಿತು', 'ಮುಗಿಯಿತು', 'ತಗೊಂಡೆ', 'ತೆಗೆದುಕೊಂಡೆ', 'ಹೌದು'];
+const FIND_WORDS = ['kho gaya', 'kho gayi', 'kho gai', 'nahi mil raha', 'nahi mil rahi', 'nahi mil rahe', 'mil nahi raha', 'mil nahi rahi', 'cant find', 'cannot find', 'can not find', 'i lost my', 'misplaced', 'खो गया', 'खो गई', 'नहीं मिल रहा', 'नहीं मिल रही', 'where', 'wheres', 'kahan', 'kahaan', 'kaha hai', 'kaha he', 'kidhar', 'kaha rakha', 'kahan rakha', 'have you seen', 'find my', 'कहां', 'किधर', 'कहा है', 'कहा रखा', 'ಎಲ್ಲಿ', 'ಸಿಗುತ್ತಿಲ್ಲ', 'ಸಿಗ್ತಿಲ್ಲ', 'ಕಾಣುತ್ತಿಲ್ಲ', 'ಕಾಣ್ತಿಲ್ಲ', 'ಕಳೆದು ಹೋಗಿದೆ', 'ಕಳೆದುಹೋಗಿದೆ'];
+const TODAY_WORDS = ['ಇವತ್ತು ಏನಾಯ', 'ಇಂದು ಏನಾಯ', 'ಇವತ್ತು ಏನು ಮಾಡಿದೆ', 'ಇಂದು ಏನು ಮಾಡಿದೆ', 'ನನ್ನ ದಿನ ಹೇಗ', 'ನನ್ನ ದಿನ ಕೇಳಿಸು', 'ನಿನ್ನೆ ಏನಾಯ', 'ನಿನ್ನೆ ಏನು ಮಾಡಿದೆ','what did i do today', 'what happened today', 'my day', 'today summary', 'what did i do', 'summarize my day', 'summarise my day', 'summary of my day', 'summarize today', 'what did i talk about', 'how was my day', 'what happened yesterday', 'summarize yesterday', 'aaj kya', 'aaj maine kya', 'aaj kya kiya', 'aaj kya hua', 'aaj ka summary', 'kal kya hua', 'आज क्या', 'आज मैंने क्या', 'आज क्या हुआ', 'कल क्या हुआ'];
+const YESTERDAY = ['yesterday', 'kal kya hua', 'kal maine kya', 'कल क्या हुआ', 'कल मैंने क्या', 'ನಿನ್ನೆ'];
 // "Record this conversation": a visit, advice, a family discussion, a call on speaker.
-const RECORD_START = ['start listening', 'listen all day', 'listen to my day', 'start taking notes', 'sunna shuru', 'सुनना शुरू', 'start recording', 'record this', 'record this conversation', 'record conversation', 'record the conversation', 'remember this conversation', 'conversation start', 'start conversation', 'doctor visit', 'doctor visit start', 'start doctor visit', 'meeting start', 'start meeting', 'recording shuru', 'record karo', 'baat record karo', 'रिकॉर्डिंग शुरू', 'रिकॉर्ड करो', 'बात रिकॉर्ड करो'];
-const RECORD_STOP = ['stop listening', 'stop taking notes', 'sunna band', 'सुनना बंद', 'stop recording', 'recording stop', 'stop the recording', 'conversation over', 'conversation stop', 'stop conversation', 'doctor visit stop', 'stop doctor visit', 'stop visit', 'visit stop', 'visit over', 'meeting over', 'recording band', 'recording khatam', 'band karo recording', 'रिकॉर्डिंग बंद', 'रिकॉर्डिंग खत्म'];
+const RECORD_START = ['start listening', 'listen all day', 'listen to my day', 'start taking notes', 'sunna shuru', 'सुनना शुरू', 'start recording', 'record this', 'record this conversation', 'record conversation', 'record the conversation', 'remember this conversation', 'conversation start', 'start conversation', 'doctor visit', 'doctor visit start', 'start doctor visit', 'meeting start', 'start meeting', 'recording shuru', 'record karo', 'baat record karo', 'रिकॉर्डिंग शुरू', 'रिकॉर्ड करो', 'बात रिकॉर्ड करो', 'ಕೇಳಲು ಶುರು', 'ಕೇಳೋಕೆ ಶುರು', 'ರೆಕಾರ್ಡ್ ಶುರು', 'ರೆಕಾರ್ಡಿಂಗ್ ಶುರು', 'ರೆಕಾರ್ಡ್ ಮಾಡು', 'ಮಾತುಕತೆ ರೆಕಾರ್ಡ್'];
+const RECORD_STOP = ['stop listening', 'stop taking notes', 'sunna band', 'सुनना बंद', 'stop recording', 'recording stop', 'stop the recording', 'conversation over', 'conversation stop', 'stop conversation', 'doctor visit stop', 'stop doctor visit', 'stop visit', 'visit stop', 'visit over', 'meeting over', 'recording band', 'recording khatam', 'band karo recording', 'रिकॉर्डिंग बंद', 'रिकॉर्डिंग खत्म', 'ಕೇಳುವುದು ನಿಲ್ಲಿಸು', 'ಕೇಳೋದು ನಿಲ್ಲಿಸು', 'ರೆಕಾರ್ಡ್ ನಿಲ್ಲಿಸು', 'ರೆಕಾರ್ಡಿಂಗ್ ನಿಲ್ಲಿಸು', 'ರೆಕಾರ್ಡಿಂಗ್ ಮುಗಿಸು', 'ಮಾತುಕತೆ ಮುಗಿಯಿತು'];
 const NOTE_START = /^(?:please\s+)?(?:remember|note|yaad rakhna|yaad rakho|yaad rakhiye|याद रखना|याद रखो|याद रखिए)\s+(?:that\s+|ki\s+|कि\s+)?(.+)$/;
-const NOTE_END = /^(.+?)\s+(?:yaad rakhna|yaad rakho|yaad rakhiye|याद रखना|याद रखो|याद रखिए)$/;
+// "<something> ನೆನಪಿಟ್ಟುಕೋ" (remember that …): Kannada puts the verb last
+const NOTE_END = /^(.+?)\s+(?:yaad rakhna|yaad rakho|yaad rakhiye|याद रखना|याद रखो|याद रखिए|(?:ಅಂತ\s+|ಎಂದು\s+)?ನೆನಪಿಟ್ಟು\S*|(?:ಅಂತ\s+|ಎಂದು\s+)?ನೆನಪಲ್ಲಿ\s+ಇಟ್ಟು\S*)$/;
 const ASK_NOTE = [
   /^(?:(?:can|could|would|will)\s+you\s+|please\s+)*(?:tell|show|give|read|get|find)\s+(?:me\s+)?(?:the\s+|my\s+)?(.+?\s+(?:number|phone|address|pata|no))$/,
   /^(?:(?:can|could|would|will)\s+you\s+|please\s+)*(?:tell|show|give|read)\s+me\s+(?:the\s+|my\s+)?(.+)$/,
@@ -139,25 +151,40 @@ const ASK_NOTE = [
   /\bwhen is\s+(.+)$/,
   /^(.+?)\s+(?:ke bare mein|ke baare mein|ke baare me|ke bare me|के बारे में)\s+(?:kya|क्या)/,
   /^(.+?)\s+(?:ne|ने)\s+(?:kya|क्या)\s+(?:kaha|bola|bataya|कहा|बोला|बताया)/,
+  // Kannada: "ರಮೇಶ್ ನಂಬರ್ ಏನು", "ರಮೇಶ್ ಅವರ ನಂಬರ್ ಹೇಳಿ", "ಬ್ಯಾಂಕ್ ಬಗ್ಗೆ ಏನು ಹೇಳಿದ್ದೆ", "ಡಾಕ್ಟರ್ ಏನು ಹೇಳಿದರು"
+  /^(.+?\s+(?:ಅವರ\s+)?(?:ನಂಬರ್|ಫೋನ್ ನಂಬರ್|ವಿಳಾಸ|ಅಡ್ರೆಸ್))(?:\s+(?:ಏನು|ಹೇಳಿ|ಹೇಳು|ಕೊಡಿ|ಕೊಡು|ಬೇಕು))?$/,
+  /^(.+?)\s+ಬಗ್ಗೆ\s+(?:ಏನು|ಏನೇನು)/,
+  /^(.+?)\s+ಏನು\s+(?:ಹೇಳಿದ|ಹೇಳಿದ್ದ|ಅಂದ|ಹೇಳಿದರು|ಹೇಳಿದ್ರು)\S*$/,
 ];
-const TODO_ASK = ['remaining tasks', 'pending tasks', 'tasks that i have to do', 'tasks i have to do', 'things i have to do', 'tasks for today', 'what i have to do today', 'what did i forget to do', 'what do i need to do', 'what do i have to do', 'what should i do', 'my to do', 'to do list', 'todo list', 'my todo', 'my tasks', 'what are my tasks', 'what is pending', 'aaj kya karna hai', 'kya kya karna hai', 'mujhe kya karna hai', 'kya karna hai', 'आज क्या करना है', 'क्या करना है', 'क्या क्या करना है'];
+const TODO_ASK = ['remaining tasks', 'pending tasks', 'tasks that i have to do', 'tasks i have to do', 'things i have to do', 'tasks for today', 'what i have to do today', 'what did i forget to do', 'what do i need to do', 'what do i have to do', 'what should i do', 'my to do', 'to do list', 'todo list', 'my todo', 'my tasks', 'what are my tasks', 'what is pending', 'aaj kya karna hai', 'kya kya karna hai', 'mujhe kya karna hai', 'kya karna hai', 'आज क्या करना है', 'क्या करना है', 'क्या क्या करना है', 'ಏನು ಮಾಡಬೇಕು', 'ಏನೇನು ಮಾಡಬೇಕು', 'ಏನು ಮಾಡ್ಬೇಕು', 'ಮಾಡಬೇಕಾದ ಕೆಲಸ', 'ಬಾಕಿ ಕೆಲಸ', 'ನನ್ನ ಕೆಲಸಗಳು'];
 /** Phrases that make a sentence a to-do. Shared with notes.js. */
 export const STRONG_TODO = ['need to', 'needs to', 'have to', 'has to', 'must', 'should', 'dont forget', 'do not forget', 'remember to', 'make sure', 'remind me', 'karna hai', 'karni hai', 'karne hai', 'karna padega', 'lana hai', 'laana hai', 'dena hai', 'lena hai', 'bhejna hai', 'jana hai', 'jaana hai', 'mat bhoolna', 'bhoolna mat', 'yaad se', 'yaad dilana', 'yaad dila dena', 'याद दिलाना', 'करना है', 'लाना है', 'देना है', 'लेना है', 'जाना है', 'मत भूलना', 'याद से'].map(norm);
+// Kannada "must do": the ending ಬೇಕು is glued to the verb (ಕಟ್ಟಬೇಕು "must pay"); a lone "ಬೇಕು" only means "needed".
+const KN_TODO = /[ಀ-೿]ಬೇಕು|[ಀ-೿]ಬೇಕಿದೆ|ಮರೆಯಬೇಡ|ಮರೀಬೇಡ|ಮರೆಯದೆ|ನೆನಪಿಸು/;
+/** Does the sentence say something has to be done? Shared with notes.js. */
+export const isStrongTodo = (text) => { const t = norm(text); return hasAny(t, STRONG_TODO) || KN_TODO.test(t); };
 
 const QUESTION_START = ['what', 'when', 'where', 'who', 'whom', 'which', 'how', 'why', 'did', 'do', 'does', 'is', 'are', 'can', 'kya', 'kab', 'kahan', 'kaun', 'kaise', 'kyun', 'kitna', 'kitne', 'क्या', 'कब', 'कहां', 'कौन', 'कैसे', 'क्यों', 'कितना'];
+// Kannada puts the question word anywhere ("ಮೀನಾ ಯಾರು"), or ends the verb with ಆ ("ತಗೊಂಡೆನಾ").
+const KN_QUESTION = /(?:^|\s)(?:ಏನು|ಏನೇನು|ಯಾವಾಗ|ಎಲ್ಲಿ|ಯಾರು|ಯಾಕೆ|ಹೇಗೆ|ಎಷ್ಟು|ಯಾವ)|ನಾ$|ಾ$|ಇಲ್ವಾ$|ಇಲ್ಲವಾ$/;
 
 /** Rough check: is this a question rather than something to note down? */
 export function isQuestion(text) {
   if (/\?\s*$/.test(String(text))) return true;
-  const first = norm(text).split(' ')[0];
-  return QUESTION_START.includes(first);
+  const t = norm(text);
+  if (KANNADA.test(t) && KN_QUESTION.test(t)) return true;
+  return QUESTION_START.includes(t.split(' ')[0]);
 }
 const REMIND_EN = /\bremind me\s+(?:to\s+)?(.+)$/;
 const REMIND_HI = /(?:yaad dilana|yaad dila dena|yaad dilaana|याद दिलाना|याद दिला देना)/;
+// "ಸಂಜೆ 7 ಗಂಟೆಗೆ ಮೀನಾಗೆ ಕರೆ ಮಾಡಲು ನೆನಪಿಸು" (remind me …): the verb is last
+const REMIND_KN = /(?:\s+(?:ಅಂತ|ಎಂದು))?\s*(?:ನೆನಪಿಸು|ನೆನಪಿಸಿ|ನೆನಪು\s+ಮಾಡು|ನೆನಪು\s+ಮಾಡಿ)\S*$/;
 const SAVE_VERBS_EN = 'kept|keep|keeping|put|putting|placed|place|left|leave|hid|hidden|stored|store|kept the|kept my';
 const PREPS = 'on top of|in front of|next to|inside|into|onto|underneath|under|beneath|below|above|behind|beside|between|near|with|at|in|on';
 const SAVE_VERBS_HI = ['rakh diya', 'rakh di', 'rakh diye', 'rakha', 'rakhaa', 'rakhi', 'rakhe', 'rakh', 'rakhdi', 'rakhdiya', 'रख दिया', 'रख दी', 'रख दिए', 'रखा', 'रखी', 'रखे', 'रख'].map(norm).sort((a, b) => b.length - a.length);
-const TAIL_WORDS = ['hai', 'hain', 'he', 'h', 'tha', 'thi', 'the', 'है', 'हैं', 'था', 'थी', 'थे', 'now', 'today', 'abhi', 'अभी'].map(norm);
+const TAIL_WORDS = ['hai', 'hain', 'he', 'h', 'tha', 'thi', 'the', 'है', 'हैं', 'था', 'थी', 'थे', 'now', 'today', 'abhi', 'अभी', 'ಈಗ', 'ಇದೆ', 'ಇವೆ'].map(norm);
+// Kannada "I kept": ಇಟ್ಟೆ, ಇಟ್ಟಿದ್ದೇನೆ, ಇಟ್ಟಿದೀನಿ, ಇಟ್ಟಿದ್ದೀನಿ
+const SAVE_VERB_KN = /^(?:ಇಟ್ಟ|ಇಟ್ಟಿ|ಇಡ್ತೀನಿ|ಇಡುತ್ತೇನೆ)/;
 
 function stripTail(phrase) {
   let words = phrase.split(' ').filter(Boolean);
@@ -205,6 +232,25 @@ export function extractSave(text) {
     if (item) return { item, place: null };
   }
 
+  // Kannada: "ನನ್ನ ಕನ್ನಡಕ ಡ್ರಾಯರ್‌ನಲ್ಲಿ ಇಟ್ಟಿದ್ದೇನೆ" -> item, then place, then the verb
+  const words = t.split(' ');
+  const vi = words.findIndex((w) => SAVE_VERB_KN.test(w));
+  if (vi > 0 && KANNADA.test(t)) {
+    let before = words.slice(0, vi);
+    while (before.length > 1 && LEADING_FILLER.includes(before[0])) before.shift();
+    let item = null;
+    const ki = before.findIndex((w, i) => ITEM_WORDS.some(([iw]) => sameItem(iw, w) || (iw.includes(' ') && before.slice(i).join(' ').startsWith(iw))));
+    if (ki >= 0) {
+      const iw = ITEM_WORDS.find(([x]) => sameItem(x, before[ki]) || (x.includes(' ') && before.slice(ki).join(' ').startsWith(x)))[0];
+      item = iw;
+      before = [...before.slice(0, ki), ...before.slice(ki + iw.split(' ').length)];
+    } else {
+      item = before.shift();
+    }
+    const place = stripTail(before.join(' '));
+    return { item, place: place || null };
+  }
+
   // English verb present but no place: "I kept my glasses"
   const enNoPlace = t.match(new RegExp(`\\b(?:${SAVE_VERBS_EN})\\s+(?:the\\s+|my\\s+|our\\s+)?(.+)$`));
   if (enNoPlace) return { item: stripLeading(enNoPlace[1]), place: null };
@@ -226,6 +272,13 @@ export function extractFind(text) {
     const before = (' ' + t + ' ').split(' ' + marker + ' ')[0].trim();
     if (before) return stripTail(stripLeading(before.replace(/\s+(ko|को)$/, '')));
   }
+  // Kannada: "ನನ್ನ ಕನ್ನಡಕ ಎಲ್ಲಿದೆ", "ಕೀಲಿ ಸಿಗುತ್ತಿಲ್ಲ", "ಪರ್ಸ್ ಎಲ್ಲಿ ಇಟ್ಟೆ"
+  const kn = t.match(/^(.+?)\s+(?:ಎಲ್ಲಿ|ಸಿಗುತ್ತಿಲ್ಲ|ಸಿಗ್ತಿಲ್ಲ|ಕಾಣುತ್ತಿಲ್ಲ|ಕಾಣ್ತಿಲ್ಲ|ಕಳೆದು)/);
+  if (kn) {
+    const knownKn = findItemWord(kn[1]);
+    if (knownKn) return knownKn.word;
+    return stripTail(stripLeading(kn[1].replace(/(?:ವನ್ನು|ನ್ನು)$/, '')));
+  }
   const known = findItemWord(t);
   return known ? known.word : null;
 }
@@ -239,6 +292,8 @@ export function extractWho(text) {
   if (m) return stripTail(m[1]);
   m = t.match(/(?:kaun|kon|कौन)\s+(?:hai|है|hain|हैं)\s+(.+)$/);
   if (m) return stripTail(m[1]);
+  m = t.match(/^(.+?)\s+ಯಾರು/) || t.match(/ಯಾರು\s+(.+)$/); // "ಮೀನಾ ಯಾರು" / "ಯಾರು ಮೀನಾ"
+  if (m) return stripTail(m[1]);
   return null;
 }
 
@@ -249,7 +304,7 @@ export function extractWho(text) {
  */
 // "Who are you / which AI model are you": answered, never saved as a note.
 // "I'm lost" must be about the PERSON, never about a thing: "mera chashma kho gaya" is "where are my glasses".
-const LOST = /^(?:please\s+)?(?:help|help me|help me please|i need help|please help)$|\b(?:i am|im|i m|i feel|i think i am|i think im) lost\b|\bi (?:dont|do not) know where i am\b|\bi (?:want|need) to go home\b|\btake me home\b|\bi cant find (?:my )?(?:way|home|house)\b|\b(?:main|mai|mein) (?:kho gaya|kho gayi|kho gai|bhatak gaya|bhatak gayi)\b|\bghar (?:jana|jaana) hai\b|\bghar le chalo\b|\b(?:raasta|rasta) bhool gay[ai]\b|^(?:madad|madad karo|bachao)$|मैं खो गया|मैं खो गई|रास्ता भूल|घर जाना है|^मदद$|^मदद करो$/;
+const LOST = /^(?:please\s+)?(?:help|help me|help me please|i need help|please help)$|\b(?:i am|im|i m|i feel|i think i am|i think im) lost\b|\bi (?:dont|do not) know where i am\b|\bi (?:want|need) to go home\b|\btake me home\b|\bi cant find (?:my )?(?:way|home|house)\b|\b(?:main|mai|mein) (?:kho gaya|kho gayi|kho gai|bhatak gaya|bhatak gayi)\b|\bghar (?:jana|jaana) hai\b|\bghar le chalo\b|\b(?:raasta|rasta) bhool gay[ai]\b|^(?:madad|madad karo|bachao)$|मैं खो गया|मैं खो गई|रास्ता भूल|घर जाना है|^मदद$|^मदद करो$|ದಾರಿ ತಪ್ಪಿ|ಕಳೆದು ?ಹೋಗಿದ್ದೇನೆ|ಕಳೆದು ?ಹೋಗಿದೀನಿ|ಮನೆಗೆ ಹೋಗಬೇಕು|ನಾನು ಎಲ್ಲಿದ್ದೇನೆ ಗೊತ್ತಿಲ್ಲ|^ಸಹಾಯ(?: ಮಾಡಿ| ಮಾಡು)?$|^ಕಾಪಾಡಿ$/;
 // "Did I eat lunch?" "Did I lock the door?" "Have I taken my tablet?" -> topic keeps the verb ("eat lunch").
 const DID_EN = /^(?:(?:did|have|had) i|do you know if i)\s+(?:already\s+|just\s+|ever\s+)?(?!(?:say|tell|told|mention|ask|keep|kept|put|leave|left|got)\b)(.+)$/;
 const HI_DONE_VERBS = 'kha liya|kha li|khaya|khayi|le li|le liya|li|liya|kar liya|kar li|kiya|ki|naha liya|naha li|nahaya|nahayi|pi li|pi liya|piya|pi|band kiya|band kar diya|lagaya|lagayi|ली|लिया|खाई|खाया|खा लिया|किया|नहाया|पी';
@@ -257,16 +312,34 @@ const DID_HI = new RegExp(`^kya\\s+(?:maine|mene|main|mai|मैंने|मै
 // "I had lunch" "I took my BP tablet" "I called Meena" "maine khana kha liya" -> topic keeps the verb.
 const DONE_EN = /^(?:i\s+)?(?:have\s+|just\s+|already\s+)*((?:took|taken|had(?!\s+to\b)|ate|eaten|finished|went|called|phoned|spoke|talked|watered|locked|brushed|washed|paid|bought|cleaned|cooked|drank|switched|turned|closed|fed|sent|met|visited|completed|bathed|showered)\b.*)$/;
 const DONE_HI = new RegExp(`^(?:maine|mene|main|mai|मैंने|मैं)\\s+(.+?\\s*(?:${HI_DONE_VERBS}|ho gaya|ho gayi|bhej diya|de diya|ले ली|खा ली))(?:\\s+hai)?$`);
-const WHAT_DAY = /^(?:what|which) (?:day|date|month|year) is (?:it|today)\b|^(?:what is|whats|what s) (?:the )?(?:day|date|time|month|year)(?: today| now| right now)?$|^what time is it\b|^(?:what is|whats) today(?: s date)?$|^(?:todays date|what day today|what date today)$|^is it (?:morning|afternoon|evening|night)\b|aaj kaun sa din|aaj kya din hai|aaj (?:kya|kaun si) (?:tareekh|tarikh)|aaj ki (?:tareekh|tarikh)|^(?:abhi )?(?:kitne baje (?:hain|hai|hue)|kya time (?:hua|hai|ho gaya)|time kya (?:hua|hai))|आज कौन सा दिन|आज की तारीख|कितने बजे हैं|कितने बजे है|^क्या समय/;
-const WHERE_AM_I = /\bwhere am i\b|\bwhat place is this\b|^where is this(?: place)?$|main kahan hoon|mai kahan hu|mein kahan hoon|मैं कहां हूं|मैं कहाँ हूँ|मै कहां हू/;
-const MESSAGES = /\b(?:play|any|my|new|read)\s+(?:my\s+|the\s+)?(?:voice\s+)?messages?\b|\bmessages?\s+(?:sunao|chalao|suna do)\b|\bkoi message\b|संदेश सुनाओ|मैसेज सुनाओ/;
-const WHO_LIVES = /\bwho (?:lives|stays) (?:with me|here)\b|\bwho is at home\b|mere saath kaun|ghar mein kaun|घर में कौन|मेरे साथ कौन/;
-const ROUTINE = /\b(my routine|what should i do now|what do i do now|what is next|whats next|what next|aage kya karna|ab kya karna)\b|अब क्या करना/;
+// Kannada: "ನಾನು ಮಾತ್ರೆ ತಗೊಂಡೆನಾ?" (did I take my tablet?) / "ನಾನು ಊಟ ಮಾಡಿದೆ" (I had lunch). The verb is last.
+const KN_DONE_VERBS = 'ತೆಗೆದುಕೊಂಡ|ತಗೊಂಡ|ತಗೊಂಡಿ|ತಿಂದ|ತಿಂದಿ|ಮಾಡಿದ|ಮಾಡಿದ್ದ|ಮಾಡ್ದ|ಕುಡಿದ|ಹಾಕಿದ|ಹಾಕೊಂಡ|ಹಾಕಿಕೊಂಡ|ನುಂಗಿದ|ಮುಗಿಸಿದ|ಕಳಿಸಿದ|ಕಳುಹಿಸಿದ|ಕಟ್ಟಿದ|ಹೋಗಿದ್ದ|ಹೋದ';
+const DID_KN = new RegExp(`^(?:ನಾನು\\s+|ನಾ\\s+)?(.*?)\\s*((?:${KN_DONE_VERBS})\\S*(?:ನಾ|ಾ))(?:\\s+(?:ಇಲ್ಲವಾ|ಇಲ್ವಾ|ಇಲ್ಲವೋ))?$|^(?:ನಾನು\\s+|ನಾ\\s+)?(.*?)\\s*(?:${KN_DONE_VERBS})\\S*\\s+(?:ಇಲ್ಲವಾ|ಇಲ್ವಾ|ಇಲ್ಲವೋ)$`);
+const DONE_KN = new RegExp(`^(?:ನಾನು\\s+|ನಾ\\s+)?(.+?\\s*(?:${KN_DONE_VERBS})\\S*)$`);
+/** Kannada words with the same meaning as care.js's English ones, so "ಊಟ ಮಾಡಿದೆನಾ" finds "ನಾನು ಊಟ ಮಾಡಿದೆ". */
+const KN_CANON = [
+  ['tablet', ['ಮಾತ್ರೆ', 'ಗುಳಿಗೆ']], ['medicine', ['ಔಷಧ']], ['lunch', ['ಮಧ್ಯಾಹ್ನ']], ['dinner', ['ರಾತ್ರಿ']], ['breakfast', ['ತಿಂಡಿ']],
+  ['meal', ['ಊಟ']], ['tea', ['ಕಾಫಿ', 'ಟೀ', 'ಚಹಾ']], ['bath', ['ಸ್ನಾನ']], ['walk', ['ವಾಕ್', 'ನಡಿಗೆ', 'ವಾಕಿಂಗ್']], ['call', ['ಫೋನ್', 'ಕರೆ']],
+  ['lock', ['ಬೀಗ']], ['door', ['ಬಾಗಿಲ']], ['stove', ['ಗ್ಯಾಸ್', 'ಒಲೆ']], ['water', ['ನೀರ']], ['brush', ['ಹಲ್ಲು ಉಜ್ಜ', 'ಬ್ರಷ್']],
+  ['did', ['ತೆಗೆದುಕೊಂಡ', 'ತಗೊಂಡ', 'ತಿಂದ', 'ಮಾಡಿದ', 'ಮಾಡ್ದ', 'ಕುಡಿದ', 'ಹಾಕಿದ', 'ಹಾಕೊಂಡ', 'ನುಂಗಿದ', 'ಮುಗಿಸಿದ']], ['my', ['ನಾನು', 'ನನ್ನ']], ['today', ['ಇವತ್ತು', 'ಇಂದು']],
+];
+/** One Kannada word -> its English canonical word (or the word itself). */
+export function knCanon(word) {
+  if (!KANNADA.test(word)) return word;
+  const hit = KN_CANON.find(([, stems]) => stems.some((s) => word.startsWith(s)));
+  return hit ? hit[0] : word;
+}
+const WHAT_DAY = /^(?:what|which) (?:day|date|month|year) is (?:it|today)\b|^(?:what is|whats|what s) (?:the )?(?:day|date|time|month|year)(?: today| now| right now)?$|^what time is it\b|^(?:what is|whats) today(?: s date)?$|^(?:todays date|what day today|what date today)$|^is it (?:morning|afternoon|evening|night)\b|aaj kaun sa din|aaj kya din hai|aaj (?:kya|kaun si) (?:tareekh|tarikh)|aaj ki (?:tareekh|tarikh)|^(?:abhi )?(?:kitne baje (?:hain|hai|hue)|kya time (?:hua|hai|ho gaya)|time kya (?:hua|hai))|आज कौन सा दिन|आज की तारीख|कितने बजे हैं|कितने बजे है|^क्या समय|(?:ಇವತ್ತು|ಇಂದು) (?:ಯಾವ|ಏನು) (?:ದಿನ|ವಾರ|ತಾರೀಖು|ದಿನಾಂಕ)|(?:ಇವತ್ತಿನ|ಇಂದಿನ) (?:ದಿನಾಂಕ|ತಾರೀಖು)|ಎಷ್ಟು ಗಂಟೆ|(?:ಟೈಮ್|ಸಮಯ) ಎಷ್ಟು|ಈಗ ಎಷ್ಟು ಹೊತ್ತು/;
+const WHERE_AM_I = /\bwhere am i\b|\bwhat place is this\b|^where is this(?: place)?$|main kahan hoon|mai kahan hu|mein kahan hoon|मैं कहां हूं|मैं कहाँ हूँ|मै कहां हू|ನಾನು ಎಲ್ಲಿದ್ದೇನೆ|ನಾನು ಎಲ್ಲಿದೀನಿ|ನಾನು ಎಲ್ಲಿದ್ದೀನಿ|ನಾನು ಎಲ್ಲಿ ಇದ್ದೇನೆ|ಇದು ಯಾವ ಜಾಗ/;
+const MESSAGES = /\b(?:play|any|my|new|read)\s+(?:my\s+|the\s+)?(?:voice\s+)?messages?\b|\bmessages?\s+(?:sunao|chalao|suna do)\b|\bkoi message\b|संदेश सुनाओ|मैसेज सुनाओ|(?:ಸಂದೇಶ|ಮೆಸೇಜ್)\S*\s+(?:ಕೇಳಿಸು|ಕೇಳಿಸಿ|ಪ್ಲೇ|ಓದು|ಇದೆಯಾ|ಬಂದಿದೆಯಾ)|ಹೊಸ (?:ಸಂದೇಶ|ಮೆಸೇಜ್)/;
+const WHO_LIVES = /\bwho (?:lives|stays) (?:with me|here)\b|\bwho is at home\b|mere saath kaun|ghar mein kaun|घर में कौन|मेरे साथ कौन|ನನ್ನ ಜೊತೆ ಯಾರು|ಮನೆಯಲ್ಲಿ ಯಾರು/;
+const ROUTINE = /\b(my routine|what should i do now|what do i do now|what is next|whats next|what next|aage kya karna|ab kya karna)\b|अब क्या करना|ಈಗ ಏನು ಮಾಡಬೇಕು|ಮುಂದೆ ಏನು ಮಾಡಬೇಕು|ನನ್ನ ದಿನಚರಿ/;
+const ABOUT_KN = /(?:ನೀನು|ನೀವು) ಯಾರು|(?:ನಿನ್ನ|ನಿಮ್ಮ) ಹೆಸರು|(?:ನೀನು|ನೀವು) ಏನು ಮಾಡ(?:ಬಹುದು|ುತ್ತೀರಿ|ುತ್ತೀಯ)/;
 
 const ABOUT_ECHO = /\b(who are you|what are you|which (?:ai|model|llm)|what (?:ai |llm )?model|are you (?:an? )?(?:ai|robot|chatgpt|human|bot)|(?:what is|whats|what s) your name|tumhara naam|aapka naam|what can you do|how do you work|aap kaun|tum kaun|tu kaun|aap kya kar sakte|tum kya kar sakte)\b/;
-const CANCEL_ONLY = ['cancel', 'undo', 'delete', 'remove', 'wrong', 'not', 'correct', 'right', 'incorrect', 'galat', 'hai', 'hata', 'do', 'hatao', 'mita', 'nahi', 'no', 'nope', 'stop', 'never', 'mind', 'nevermind', 'chhodo'];
-const CANCEL_KEY = ['cancel', 'undo', 'delete', 'remove', 'wrong', 'incorrect', 'galat', 'hatao', 'hata', 'mita', 'nahi', 'no', 'nope', 'not', 'never', 'nevermind', 'chhodo', 'stop'];
-const ACK_ONLY = ['yes', 'yeah', 'yep', 'ok', 'okay', 'thanks', 'thank', 'you', 'haan', 'han', 'theek', 'hai', 'sahi', 'correct', 'right', 'hello', 'hi', 'hey'];
+const CANCEL_ONLY = ['cancel', 'undo', 'delete', 'remove', 'wrong', 'not', 'correct', 'right', 'incorrect', 'galat', 'hai', 'hata', 'do', 'hatao', 'mita', 'nahi', 'no', 'nope', 'stop', 'never', 'mind', 'nevermind', 'chhodo', 'ರದ್ದು', 'ಮಾಡು', 'ಮಾಡಿ', 'ಬೇಡ', 'ತಪ್ಪು', 'ತೆಗೆ', 'ತೆಗೆದುಹಾಕು', 'ಅಳಿಸು', 'ಅಳಿಸಿ', 'ಇಲ್ಲ', 'ಸರಿ', 'ಕ್ಯಾನ್ಸಲ್'];
+const CANCEL_KEY = ['cancel', 'undo', 'delete', 'remove', 'wrong', 'incorrect', 'galat', 'hatao', 'hata', 'mita', 'nahi', 'no', 'nope', 'not', 'never', 'nevermind', 'chhodo', 'stop', 'ರದ್ದು', 'ಬೇಡ', 'ತಪ್ಪು', 'ತೆಗೆ', 'ತೆಗೆದುಹಾಕು', 'ಅಳಿಸು', 'ಅಳಿಸಿ', 'ಕ್ಯಾನ್ಸಲ್'];
+const ACK_ONLY = ['yes', 'yeah', 'yep', 'ok', 'okay', 'thanks', 'thank', 'you', 'haan', 'han', 'theek', 'hai', 'sahi', 'correct', 'right', 'hello', 'hi', 'hey', 'ಸರಿ', 'ಹೌದು', 'ಓಕೆ', 'ಧನ್ಯವಾದ', 'ಧನ್ಯವಾದಗಳು', 'ಥ್ಯಾಂಕ್ಸ್', 'ಹಲೋ', 'ನಮಸ್ಕಾರ'];
 const FILLER = /\b(echo|please|that|it|this|is|the|ji)\b/g;
 /** "cancel", "not correct cancel", "galat hai": only a cancel, so never saved as a note. */
 export function isCancelOnly(text) {
@@ -321,7 +394,7 @@ export function classify(text, ctx = {}) {
   }
   // 2. a short lead-in sentence ("Here you go. Did I take…") or 1-2 stray words before a command.
   // Never for a to-do ("I have to put the files in the locker" must stay a to-do).
-  if (hasAny(t, STRONG_TODO)) return first;
+  if (isStrongTodo(t)) return first;
   const chunks = raw.split(/(?<=[.?!,])\s+/);
   const tries = [];
   if (chunks.length > 1 && chunks[0].split(/\s+/).length <= 3) tries.push(chunks.slice(1).join(' '));
@@ -348,7 +421,7 @@ function classifyCore(text, ctx = {}) {
   }
   if (hasAny(t, RECORD_STOP)) return { intent: 'record_stop' };
   if (hasAny(t, RECORD_START)) return { intent: 'record_start' };
-  if (ABOUT_ECHO.test(t)) return { intent: 'about' };
+  if (ABOUT_ECHO.test(t) || ABOUT_KN.test(t)) return { intent: 'about' };
   if (isCancelOnly(t)) return { intent: 'cancel' };
   if (isAckOnly(t)) return { intent: 'ack' };
 
@@ -357,12 +430,14 @@ function classifyCore(text, ctx = {}) {
   if (MESSAGES.test(t)) return { intent: 'messages' };
   const dt = t.match(DID_EN) || t.match(DID_HI);
   if (dt) return { intent: 'did_take', topic: (dt[1] || dt[2] || dt[3] || '').trim() };
+  const dk = t.match(DID_KN); // the topic is what was done ("ಮಾತ್ರೆ"), else the verb ("ತಿಂದೆನಾ")
+  if (dk) return { intent: 'did_take', topic: (dk[1] || dk[3] || dk[2] || '').trim() };
   if (WHAT_DAY.test(t)) return { intent: 'what_day' };
   if (WHERE_AM_I.test(t)) return { intent: 'where_am_i' };
   if (WHO_LIVES.test(t)) return { intent: 'who_lives' };
   if (ROUTINE.test(t)) return { intent: 'routine' };
   // A short past-tense statement is something done ("I had lunch"), not a note; long ones stay notes.
-  const took = !isQuestion(text) && !hasAny(t, STRONG_TODO) && t.split(' ').length <= 10 && (t.match(DONE_EN) || t.match(DONE_HI));
+  const took = !isQuestion(text) && !isStrongTodo(t) && t.split(' ').length <= 10 && (t.match(DONE_EN) || t.match(DONE_HI) || t.match(DONE_KN));
   if (took) return { intent: 'took_it', topic: (took[1] || '').trim() };
 
   const remind = extractReminder(t);
@@ -382,14 +457,14 @@ function classifyCore(text, ctx = {}) {
   if (hasAny(t, TODAY_WORDS)) return { intent: 'today', offset: hasAny(t, YESTERDAY) ? -1 : 0 };
 
   // "I have to put the files in the locker" is a to-do, not "where I kept it".
-  if (hasAny(t, STRONG_TODO)) return { intent: 'unknown' };
+  if (isStrongTodo(t)) return { intent: 'unknown' };
 
   if (hasAny(t, FIND_WORDS)) {
     const phrase = extractFind(t);
     return phrase ? { intent: 'find_item', phrase } : { intent: 'unknown' };
   }
 
-  if (/\bwho(?:'s|s)?\b/.test(t) || hasAny(t, ['kaun', 'kon', 'कौन'])) {
+  if (/\bwho(?:'s|s)?\b/.test(t) || hasAny(t, ['kaun', 'kon', 'कौन', 'ಯಾರು'])) {
     const name = extractWho(t);
     if (name) return { intent: 'who_is', name };
   }
@@ -410,8 +485,20 @@ const NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7
  * Understands "at 7 pm", "7:30", "at 7 in the evening", "in 10 minutes",
  * "shaam 7 baje", "subah 8 baje", "10 minute baad".
  */
+/** Kannada time words -> the words extractTime reads: "ಸಂಜೆ 7 ಗಂಟೆಗೆ" -> "evening 7 baje". */
+export function knTime(text) {
+  return text
+    .replace(/(\d{1,3})\s*ನಿಮಿಷ\S*\s+(?:ಬಿಟ್ಟು|ಆದ\s+ಮೇಲೆ|ನಂತರ|ಆಮೇಲೆ)/g, 'in $1 minutes')
+    .replace(/(\d{1,2})\s*ಗಂಟೆ\S*\s+(?:ಬಿಟ್ಟು|ಆದ\s+ಮೇಲೆ|ನಂತರ|ಆಮೇಲೆ)/g, 'in $1 hours')
+    .replace(/(^|\s)(?:ಬೆಳಿಗ್ಗೆ|ಬೆಳಗ್ಗೆ|ಬೆಳಗ್ಗೆ|ಮುಂಜಾನೆ)(?=\s|$)/g, '$1morning')
+    .replace(/(^|\s)ಮಧ್ಯಾಹ್ನ(?=\s|$)/g, '$1afternoon')
+    .replace(/(^|\s)ಸಂಜೆ(?=\s|$)/g, '$1evening')
+    .replace(/(^|\s)ರಾತ್ರಿ(?=\s|$)/g, '$1night')
+    .replace(/(\d)\s*ಗಂಟೆ\S*/g, '$1 baje');
+}
+
 export function extractTime(text) {
-  const t = norm(text).replace(/\b(\d{1,2})\.(\d{2})\b/g, '$1:$2');
+  const t = knTime(norm(text)).replace(/\b(\d{1,2})\.(\d{2})\b/g, '$1:$2');
   const words = t.replace(/\b([a-z]+)\b/g, (w) => (NUM_WORDS[w] != null && !['do'].includes(w) ? String(NUM_WORDS[w]) : w));
   let m = words.match(/\b(?:in|after)\s+(\d{1,3})\s*(?:minutes?|mins?)\b/) || words.match(/\b(\d{1,3})\s*(?:minute|minutes|min|मिनट)\s*(?:baad|bad|mein|me|बाद|में)\b/);
   if (m) return { inMinutes: Number(m[1]), phrase: m[0] };
@@ -440,17 +527,19 @@ export function extractReminder(text) {
   const en = t.match(REMIND_EN);
   if (en) what = en[1];
   else if (REMIND_HI.test(t)) what = t.replace(REMIND_HI, ' ').replace(/^(mujhe|muje|mujhko|मुझे)\s+/, '');
+  else if (REMIND_KN.test(t)) what = t.replace(REMIND_KN, '').replace(/^(?:ನನಗೆ|ನಂಗೆ)\s+/, '');
   if (!what) return null;
+  what = knTime(what);
   const time = extractTime(what);
   if (time) what = (' ' + what + ' ').replace(' ' + time.phrase + ' ', ' ');
-  const tomorrow = /(?:^|\s)(?:tomorrow|kal|कल)(?=\s|$)/.test(what);
-  what = what.replace(/(?:^|\s)(?:today|tonight|tomorrow|aaj|kal|आज|कल)(?=\s|$)/g, ' ').replace(/\s+(?:ka|ki|ke|ko|का|की|के|को)\s*$/, '').replace(/\s+/g, ' ').trim();
+  const tomorrow = /(?:^|\s)(?:tomorrow|kal|कल|ನಾಳೆ)(?=\s|$)/.test(what);
+  what = what.replace(/(?:^|\s)(?:today|tonight|tomorrow|aaj|kal|आज|कल|ಇವತ್ತು|ಇಂದು|ನಾಳೆ)(?=\s|$)/g, ' ').replace(/\s+(?:ka|ki|ke|ko|का|की|के|को)\s*$/, '').replace(/\s+/g, ' ').trim();
   what = stripTail(what.replace(/\s+(?:hai|है)$/, ''));
   return { what: what || null, time, tomorrow };
 }
 
-export const TOPIC_STOP = new Set(['the', 'a', 'my', 'is', 'of', 'to', 'and', 'what', 'did', 'say', 'tell', 'me', 'show', 'give', 'read', 'ka', 'ki', 'ke', 'hai', 'kya', 'ne', 'mera', 'meri', 'about', 'number', 'phone', 'address', 'pata', 'no', 'का', 'की', 'के', 'है']);
-export const wantsNumber = (topic) => /\b(number|phone|address|pata)\b|नंबर|पता/.test(norm(topic));
+export const TOPIC_STOP = new Set(['the', 'a', 'my', 'is', 'of', 'to', 'and', 'what', 'did', 'say', 'tell', 'me', 'show', 'give', 'read', 'ka', 'ki', 'ke', 'hai', 'kya', 'ne', 'mera', 'meri', 'about', 'number', 'phone', 'address', 'pata', 'no', 'का', 'की', 'के', 'है', 'ನಂಬರ್', 'ವಿಳಾಸ', 'ಅಡ್ರೆಸ್', 'ಅವರ', 'ಏನು', 'ಬಗ್ಗೆ', 'ನನ್ನ', 'ಹೇಳಿ', 'ಹೇಳು']);
+export const wantsNumber = (topic) => /\b(number|phone|address|pata)\b|नंबर|पता|ನಂಬರ್|ವಿಳಾಸ|ಅಡ್ರೆಸ್/.test(norm(topic));
 export function topicWords(topic) {
   return norm(topic).split(' ').filter((w) => w.length > 1 && !TOPIC_STOP.has(w));
 }

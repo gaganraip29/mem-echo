@@ -3,7 +3,7 @@
 const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
 // Which speech-to-text runs: Echo's own models (Parakeet + Silero VAD on the Echo server, the same
-// models as the Android app) for English, or the browser's recogniser (Hindi, or when models are missing).
+// models as the Android app) for English, or the browser's recogniser (Hindi, Kannada, or when models are missing).
 let engine = { ready: false };
 let preferBrowser = false;
 export async function detectEngine() {
@@ -325,8 +325,8 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 }
 
 function pickVoice(lang) {
-  const want = lang === 'hi' ? 'hi' : 'en';
-  const exact = want === 'hi' ? 'hi-IN' : 'en-IN';
+  const want = ['hi', 'kn'].includes(lang) ? lang : 'en';
+  const exact = `${want}-IN`;
   const norm = (v) => v.lang.replace('_', '-');
   return voices.find((v) => norm(v) === exact) || voices.find((v) => norm(v).startsWith(want)) || null;
 }
@@ -344,8 +344,11 @@ export function speak(text, lang = 'en') {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     const v = pickVoice(lang);
+    // No Kannada voice on this device (common on desktop; Android has one): an English voice would garble
+    // the Kannada script, so the answer is shown on screen only.
+    if (!v && lang === 'kn') return resolve();
     if (v) u.voice = v;
-    u.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    u.lang = ['hi', 'kn'].includes(lang) ? `${lang}-IN` : 'en-IN';
     u.rate = 0.85;
     const guard = setTimeout(resolve, 2000 + text.length * 120);
     u.onend = u.onerror = () => { clearTimeout(guard); resolve(); };

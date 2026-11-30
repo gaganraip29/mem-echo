@@ -34,14 +34,14 @@
       "name": "At least 300 lines of original code",
       "points": 5,
       "max": 5,
-      "detail": "4446 non-blank, non-comment lines across 17 files"
+      "detail": "4732 non-blank, non-comment lines across 17 files"
     },
     {
       "section": "Tests",
       "name": "The project test suite passes",
       "points": 10,
       "max": 10,
-      "detail": "125 tests passed"
+      "detail": "135 tests passed"
     },
     {
       "section": "Scenarios",
@@ -76,14 +76,14 @@
       "name": "Deck is readable text and has every required section",
       "points": 10,
       "max": 10,
-      "detail": "17 pages, 3231 words; missing: none"
+      "detail": "17 pages, 3250 words; missing: none"
     },
     {
       "section": "Deck vs code",
       "name": "Every claim in the deck is backed by the code, and nothing planned is shown as built",
       "points": 15,
       "max": 15,
-      "detail": "20/20 implemented claims have evidence; not in deck: none; planned shown as built: none; test count in deck 125 vs 125"
+      "detail": "21/21 implemented claims have evidence; not in deck: none; planned shown as built: none; test count in deck 135 vs 135"
     }
   ],
   "scenarios": [

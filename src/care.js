@@ -10,7 +10,7 @@
 //    only a hint. It never marks a tablet as taken, so a reminder is never silenced by someone else's
 //    words. Only the wearer telling Echo directly, a reminder's Done, or the pod button confirm it.
 
-import { norm, topicWords, hasFuzzy, similar } from './understand.js';
+import { norm, topicWords, hasFuzzy, similar, knCanon } from './understand.js';
 
 export const dayKeyOf = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
@@ -38,7 +38,7 @@ const inPart = (time, [from, to]) => {
 function pool(meds, topic, now) {
   const key = dayKeyOf(new Date(now));
   const today = meds.filter((m) => !m.once || m.once === key);
-  const all = topicWords(topic);
+  const all = topicWords(topic).map(knCanon); // Kannada "ಮಾತ್ರೆ" counts as "tablet"
   const parts = all.filter((w) => PART_WORDS[w]).map((w) => PART_WORDS[w]);
   const words = all.filter((w) => !GENERIC.has(w) && !PART_WORDS[w]);
   const mentionsMedicine = all.some((w) => MED_WORDS.includes(w));
@@ -124,7 +124,8 @@ const ACT_STOP = new Set(['i', 'my', 'the', 'a', 'an', 'to', 'with', 'for', 'of'
 /** Canonical tokens: "dopahar ka khana khaya" -> {lunch, meal}; "called Meena" -> {call, meena}. */
 export function activityTokens(text) {
   const out = new Set();
-  for (const w of norm(text).split(' ')) {
+  for (const raw of norm(text).split(' ')) {
+    const w = knCanon(raw);
     if (!w || ACT_STOP.has(w)) continue;
     const hit = CANON.find(([, words]) => words.includes(w));
     const tok = hit ? hit[0] : w;
